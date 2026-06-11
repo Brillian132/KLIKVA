@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Klikva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#F7F5EF;--white:#fff;--ink:#111;--muted:#6B7280;--border:#EAEAEA;--green:#059669;--green-bg:#D1FAE5;--blue-bg:#DBEAFE;--blue:#2563EB;--amber-bg:#FEF3C7;--amber:#D97706;--radius:1rem;--radius-lg:1.5rem}
+    body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink)}
+    .navbar{background:var(--white);padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200}
+    .logo{font-size:1.4rem;font-weight:800;letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+    .logo span{font-weight:400;color:var(--muted)}
+    .nav-right{display:flex;align-items:center;gap:.75rem}
+    .avatar{width:40px;height:40px;background:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1rem}
+    .logout-btn{background:none;border:1px solid var(--border);padding:.45rem 1rem;border-radius:2rem;cursor:pointer;font-weight:500;font-size:.85rem}
+    .logout-btn:hover{background:var(--bg);border-color:var(--ink)}
+    .container{max-width:1100px;margin:0 auto;padding:2rem}
+    .welcome{background:var(--ink);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    .welcome-text h1{color:#fff;font-size:1.5rem;font-weight:800;margin-bottom:.25rem}
+    .welcome-text p{color:rgba(255,255,255,.6);font-size:.85rem}
+    .member-pill{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);padding:.3rem .9rem;border-radius:2rem;font-size:.72rem;font-weight:600;border:1px solid rgba(255,255,255,.15)}
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+    .stat-card{background:var(--white);border-radius:var(--radius);padding:1.1rem 1.25rem;border:1px solid var(--border)}
+    .stat-card .s-label{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:.35rem}
+    .stat-card .s-val{font-size:1.3rem;font-weight:800;color:var(--ink)}
+    .card{background:var(--white);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;border:1px solid var(--border)}
+    .card-title{font-size:1rem;font-weight:700;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+    .profile-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+    .profile-avatar{width:64px;height:64px;background:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.6rem}
+    .profile-name{font-size:1.1rem;font-weight:700}
+    .profile-email{font-size:.82rem;color:var(--muted);margin-top:.15rem}
+    .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+    .info-item{background:var(--bg);border-radius:.75rem;padding:.75rem 1rem}
+    .info-item .i-label{font-size:.66rem;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
+    .info-item .i-val{font-size:.9rem;font-weight:600}
+    .tracking-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem}
+    .order-select-wrap{display:flex;align-items:center;gap:.5rem}
+    .order-select-wrap label{font-size:.78rem;color:var(--muted)}
+    select.order-picker{padding:.45rem .75rem;border:1px solid var(--border);border-radius:2rem;font-size:.82rem;outline:none;cursor:pointer;background:var(--bg)}
+    .timeline-wrap{position:relative;margin:1.5rem 0}
+    .timeline-track{position:absolute;top:19px;left:19px;right:19px;height:2px;background:var(--border);z-index:0}
+    .timeline-fill{position:absolute;top:0;left:0;height:100%;background:var(--green);transition:width .6s ease;border-radius:2px}
+    .timeline-steps{display:flex;justify-content:space-between;position:relative;z-index:1}
+    .t-step{text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+    .t-icon{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+    .t-step.done .t-icon{border-color:var(--green);background:var(--green);color:#fff}
+    .t-step.active .t-icon{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 0 0 4px rgba(5,150,105,.15)}
+    .t-label{font-size:.68rem;font-weight:600;color:var(--muted)}
+    .t-step.done .t-label,.t-step.active .t-label{color:var(--ink)}
+    .t-date{font-size:.62rem;color:var(--muted)}
+    .resi-box{background:var(--bg);border-radius:var(--radius);padding:1rem 1.25rem;margin-top:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+    .resi-kode{font-size:1rem;font-weight:700}
+    .resi-kurir{font-size:.75rem;color:var(--muted)}
+    .btn-track{background:var(--ink);color:#fff;border:none;padding:.5rem 1.1rem;border-radius:2rem;font-size:.8rem;font-weight:600;cursor:pointer}
+    .btn-track.secondary{background:none;color:var(--ink);border:1px solid var(--border)}
+    .map-wrap{margin-top:1rem;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);display:none}
+    #map{height:260px;width:100%}
+    .order-card{border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:.75rem;cursor:pointer;transition:all .2s;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+    .order-card:hover{border-color:#aaa;background:var(--bg)}
+    .order-card.active{border-color:var(--ink);border-width:2px}
+    .order-id{font-weight:700;font-size:.85rem}
+    .order-meta{font-size:.72rem;color:var(--muted)}
+    .order-total{font-weight:700;font-size:.9rem}
+    .status-badge{font-size:.68rem;padding:.22rem .6rem;border-radius:2rem;font-weight:600}
+    .s-pending{background:var(--amber-bg);color:var(--amber)}
+    .s-process{background:var(--blue-bg);color:var(--blue)}
+    .s-shipped{background:var(--green-bg);color:var(--green)}
+    .s-done{background:#DCFCE7;color:#166534}
+    .resi-tag{font-size:.68rem;color:var(--green);font-weight:500}
+    .products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+    .product-card{background:var(--white);border-radius:var(--radius);padding:1rem;text-align:center;cursor:pointer;border:1px solid var(--border);transition:all .2s}
+    .product-card:hover{transform:translateY(-3px);border-color:#aaa}
+    .product-icon{font-size:2.5rem;margin-bottom:.5rem}
+    .product-name{font-weight:700;font-size:.85rem;margin-bottom:.2rem}
+    .product-price{font-size:.8rem;color:var(--muted)}
+    .member-tag{font-size:.68rem;color:var(--green);font-weight:600;margin-top:.2rem}
+    .empty{text-align:center;padding:2.5rem 1rem;color:var(--muted)}
+    .toast-msg{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#111;color:white;padding:0.75rem 1.5rem;border-radius:2rem;font-size:0.875rem;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none}
+    .toast-msg.show{opacity:1}
+    @media(max-width:768px){
+      .container{padding:1rem}
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .info-grid{grid-template-columns:1fr}
+      .products-grid{grid-template-columns:1fr}
+      .timeline-steps{flex-direction:column;gap:1rem}
+      .timeline-track{display:none}
+      .t-step{flex-direction:row;text-align:left;gap:.75rem}
+      .t-label{max-width:none}
+      .welcome{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">Klikva<span>.</span></a>
+  <div class="nav-right">
+    <div class="avatar" id="avatarNav">?</div>
+    <button class="logout-btn" id="logoutBtn">Keluar</button>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- Welcome -->
+  <div class="welcome">
+    <div class="welcome-text">
+      <h1 id="welcomeName">Halo, Member!</h1>
+      <p>Dashboard eksklusif Klikva — pantau pesanan & nikmati promo member.</p>
+    </div>
+    <div class="member-pill" id="memberPill">MEMBER ID: —</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="s-label">Member sejak</div><div class="s-val" id="statSince">—</div></div>
+    <div class="stat-card"><div class="s-label">Total pesanan</div><div class="s-val" id="statOrders">—</div></div>
+    <div class="stat-card"><div class="s-label">Total belanja</div><div class="s-val" id="statSpend">—</div></div>
+  </div>
+
+  <!-- Profile -->
+  <div class="card">
+    <div class="card-title">👤 Profil Saya</div>
+    <div class="profile-header">
+      <div class="profile-avatar" id="profileAvatar">?</div>
+      <div>
+        <div class="profile-name" id="profileName">—</div>
+        <div class="profile-email" id="profileEmail">—</div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-item"><div class="i-label">Member ID</div><div class="i-val" id="iMemberId">—</div></div>
+      <div class="info-item"><div class="i-label">WhatsApp</div><div class="i-val" id="iWhatsapp">—</div></div>
+      <div class="info-item"><div class="i-label">Kota</div><div class="i-val" id="iKota">—</div></div>
+      <div class="info-item"><div class="i-label">Tanggal lahir</div><div class="i-val" id="iTglLahir">—</div></div>
+      <div class="info-item"><div class="i-label">Jenis kelamin</div><div class="i-val" id="iGender">—</div></div>
+      <div class="info-item"><div class="i-label">Promo</div><div class="i-val" id="iPromo">—</div></div>
+    </div>
+  </div>
+
+  <!-- Tracking -->
+  <div class="card" id="trackingCard" style="display:none">
+    <div class="tracking-header">
+      <div class="card-title" style="margin-bottom:0">🚚 Tracking Pesanan</div>
+      <div class="order-select-wrap">
+        <label for="orderPicker">Lihat pesanan:</label>
+        <select class="order-picker" id="orderPicker"></select>
+      </div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-track"><div class="timeline-fill" id="timelineFill"></div></div>
+      <div class="timeline-steps" id="timelineSteps"></div>
+    </div>
+    <div class="resi-box" id="resiBox" style="display:none">
+      <div class="resi-left">
+        <div class="resi-kode" id="resiKode">—</div>
+        <div class="resi-kurir" id="resiKurir">—</div>
+      </div>
+      <div class="resi-actions">
+        <button class="btn-track secondary" onclick="toggleMap()">🗺️ Lihat Peta</button>
+        <button class="btn-track" onclick="trackViaCourier()">🔍 Lacak via Kurir</button>
+      </div>
+    </div>
+    <div class="map-wrap" id="mapWrap"><div id="map"></div></div>
+  </div>
+
+  <!-- Order history -->
+  <div class="card">
+    <div class="card-title">🛍️ Riwayat Pesanan</div>
+    <div id="orderHistoryList"><div class="empty">⏳ Memuat pesanan…</div></div>
+  </div>
+
+  <!-- Member products -->
+  <div class="card">
+    <div class="card-title">✨ Koleksi Eksklusif Member</div>
+    <div class="products-grid">
+      <div class="product-card" onclick="location.href='shop.html'"><div class="product-icon">🧥</div><div class="product-name">Member Edition Blazer</div><div class="product-price">Rp 299.000</div><div class="member-tag">Member Only</div></div>
+      <div class="product-card" onclick="location.href='shop.html'"><div class="product-icon">👜</div><div class="product-name">Tote Bag Exclusive</div><div class="product-price">Rp 159.000</div><div class="member-tag">Member Only</div></div>
+      <div class="product-card" onclick="location.href='shop.html'"><div class="product-icon">👟</div><div class="product-name">Limited Sneakers</div><div class="product-price">Rp 450.000</div><div class="member-tag">Member Only</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ORDERS_API_URL = 'https://api.sheetbest.com/sheets/a285c713-96c4-4dd8-aed5-e21b1c85c289';
+const STORE_COORD = { lat: -6.2088, lng: 106.8456 };
+const CITY_COORDS = {
+  'Jakarta':[-6.2088,106.8456], 'Surabaya':[-7.2575,112.7521], 'Bandung':[-6.9175,107.6191], 'Yogyakarta':[-7.7956,110.3695],
+  'Medan':[3.5952,98.6722], 'Makassar':[-5.1477,119.4327], 'Semarang':[-6.9932,110.4203], 'Palembang':[-2.9761,104.7754],
+  'Denpasar':[-8.6500,115.2167], 'Malang':[-7.9666,112.6326]
+};
+const STATUS_STEPS = [
+  { key:'Menunggu Pembayaran', icon:'⏳', label:'Menunggu Bayar' },
+  { key:'Diproses', icon:'📦', label:'Diproses' },
+  { key:'Dikirim', icon:'🚚', label:'Dikirim' },
+  { key:'Selesai', icon:'✅', label:'Selesai' }
+];
+const COURIER_URLS = {
+  jne: r => `https://tracking.jne.co.id/tracking/${r}`,
+  jnt: r => `https://jet.co.id/tracking?awb=${r}`,
+  sicepat: r => `https://sicepat.com/tracking?awb=${r}`,
+  default: r => `https://www.google.com/search?q=tracking+resi+${r}`
+};
+
+function showToast(msg) { const t=document.getElementById('toastMsg'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+const userRaw = localStorage.getItem('klikva_user');
+if (!userRaw) location.href='login.html';
+const user = JSON.parse(userRaw);
+
+const initial = (user.namaLengkap||'M').charAt(0).toUpperCase();
+document.getElementById('avatarNav').innerHTML = initial;
+document.getElementById('profileAvatar').innerHTML = initial;
+document.getElementById('welcomeName').innerHTML = `Halo, ${user.namaLengkap || 'Member'}! 👋`;
+document.getElementById('memberPill').innerHTML = `MEMBER ID: ${user.memberId || '—'}`;
+document.getElementById('profileName').innerHTML = user.namaLengkap || '—';
+document.getElementById('profileEmail').innerHTML = user.email || '—';
+document.getElementById('iMemberId').innerHTML = user.memberId || '—';
+document.getElementById('iWhatsapp').innerHTML = user.whatsapp || '—';
+document.getElementById('iKota').innerHTML = user.kota || '—';
+document.getElementById('iTglLahir').innerHTML = user.tanggalLahir || '—';
+document.getElementById('iGender').innerHTML = user.jenisKelamin || '—';
+document.getElementById('iPromo').innerHTML = user.terimaPromo || 'Tidak';
+if(user.timestamp) document.getElementById('statSince').innerHTML = user.timestamp.split(' ')[0];
+
+let allOrders = [], activeOrder = null, mapInstance = null, mapVisible = false;
+const rp = n => 'Rp ' + (Number(n)||0).toLocaleString('id-ID');
+const statusClass = s => {
+  if(!s) return 's-pending';
+  if(s.includes('Selesai')) return 's-done';
+  if(s.includes('Dikirim')) return 's-shipped';
+  if(s.includes('Diproses')) return 's-process';
+  return 's-pending';
+};
+const normalizeStatus = s => {
+  if(!s) return 'Menunggu Pembayaran';
+  if(s.toLowerCase().includes('selesai')) return 'Selesai';
+  if(s.toLowerCase().includes('dikirim')) return 'Dikirim';
+  if(s.toLowerCase().includes('diproses')) return 'Diproses';
+  return 'Menunggu Pembayaran';
+};
+const courierKey = c => {
+  if(!c) return 'default';
+  const l=c.toLowerCase();
+  if(l.includes('jne')) return 'jne';
+  if(l.includes('jnt')||l.includes('j&t')) return 'jnt';
+  if(l.includes('sicepat')) return 'sicepat';
+  return 'default';
+};
+
+function renderTimeline(order) {
+  const status = normalizeStatus(order.status);
+  const stepIdx = STATUS_STEPS.findIndex(s => s.key === status);
+  const pct = stepIdx===0 ? 0 : Math.round((stepIdx/(STATUS_STEPS.length-1))*100);
+  document.getElementById('timelineFill').style.width = pct+'%';
+  document.getElementById('timelineSteps').innerHTML = STATUS_STEPS.map((s,i)=>`
+    <div class="t-step ${i<stepIdx?'done':''} ${i===stepIdx?'active':''}">
+      <div class="t-icon">${i<stepIdx?'✓':s.icon}</div>
+      <div><div class="t-label">${s.label}</div>${i===stepIdx?`<div class="t-date">${order.timestamp?order.timestamp.split(' ')[0]:''}</div>`:''}</div>
+    </div>`).join('');
+  const hasResi = order.resi && order.resi.trim()!=='';
+  const resiBox = document.getElementById('resiBox');
+  if(hasResi){
+    document.getElementById('resiKode').innerHTML = order.resi;
+    document.getElementById('resiKurir').innerHTML = `Kurir: ${order.courier||'Belum ditentukan'}`;
+    resiBox.style.display = 'flex';
+  } else resiBox.style.display = 'none';
+  document.getElementById('mapWrap').style.display = 'none';
+  mapVisible = false;
+}
+
+function selectOrder(orderId){
+  const order = allOrders.find(o=>o.orderId===orderId);
+  if(!order) return;
+  activeOrder = order;
+  renderTimeline(order);
+  document.querySelectorAll('.order-card').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`.order-card[data-id="${orderId}"]`)?.classList.add('active');
+}
+
+function trackViaCourier(){
+  if(!activeOrder) return;
+  const resi = activeOrder.resi;
+  const kurir = courierKey(activeOrder.courier);
+  if(!resi){ alert('Nomor resi belum tersedia'); return; }
+  window.open((COURIER_URLS[kurir]||COURIER_URLS.default)(resi), '_blank');
+}
+
+function toggleMap(){
+  const wrap = document.getElementById('mapWrap');
+  mapVisible = !mapVisible;
+  wrap.style.display = mapVisible ? 'block' : 'none';
+  if(mapVisible) initMap();
+}
+
+function initMap(){
+  if(mapInstance){ mapInstance.remove(); mapInstance=null; }
+  const city = activeOrder?.shippingCity || user.kota || 'Jakarta';
+  const destArr = CITY_COORDS[city] || CITY_COORDS['Jakarta'];
+  const dest = { lat: destArr[0], lng: destArr[1] };
+  const mid = { lat: (STORE_COORD.lat+dest.lat)/2, lng: (STORE_COORD.lng+dest.lng)/2 };
+  mapInstance = L.map('map').setView([mid.lat,mid.lng],7);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OSM',subdomains:'abcd',maxZoom:19}).addTo(mapInstance);
+  const storeIcon = L.divIcon({ html:'<div style="font-size:22px">🏪</div>', iconSize:[28,28], iconAnchor:[14,14] });
+  const custIcon = L.divIcon({ html:'<div style="font-size:22px">📍</div>', iconSize:[28,28], iconAnchor:[14,28] });
+  L.marker([STORE_COORD.lat,STORE_COORD.lng],{icon:storeIcon}).addTo(mapInstance).bindPopup('Klikva Store — Jakarta');
+  L.marker([dest.lat,dest.lng],{icon:custIcon}).addTo(mapInstance).bindPopup(user.namaLengkap||'Alamat Kamu');
+  const line = L.polyline([[STORE_COORD.lat,STORE_COORD.lng],[dest.lat,dest.lng]],{color:'#059669',weight:2.5,opacity:.7,dashArray:'6 4'}).addTo(mapInstance);
+  mapInstance.fitBounds(line.getBounds(),{padding:[40,40]});
+}
+
+async function loadOrders(){
+  try{
+    const res = await fetch(ORDERS_API_URL);
+    const data = await res.json();
+    let myOrders = (Array.isArray(data)?data:[])
+      .filter(o=>o.customerEmail && o.customerEmail.toLowerCase()===user.email.toLowerCase());
+    
+    // URUTAN: Aktif di atas (Menunggu, Diproses, Dikirim), Selesai di bawah
+    const statusPriority = { 'Menunggu Pembayaran':1, 'Diproses':2, 'Dikirim':3, 'Selesai':4 };
+    myOrders.sort((a,b)=>{
+      const prioA = statusPriority[a.status] || 5;
+      const prioB = statusPriority[b.status] || 5;
+      if(prioA !== prioB) return prioA - prioB;
+      return new Date(b.timestamp||0) - new Date(a.timestamp||0);
+    });
+    
+    allOrders = myOrders;
+    const totalSpend = allOrders.reduce((s,o)=>s+(Number(o.totalAmount)||0),0);
+    document.getElementById('statOrders').innerHTML = allOrders.length;
+    document.getElementById('statSpend').innerHTML = rp(totalSpend);
+    if(allOrders.length===0){
+      document.getElementById('orderHistoryList').innerHTML = '<div class="empty">🛍️ Belum ada pesanan<br><br><a href="shop.html">Mulai belanja →</a></div>';
+      document.getElementById('trackingCard').style.display = 'none';
+      return;
+    }
+    const picker = document.getElementById('orderPicker');
+    picker.innerHTML = allOrders.map(o=>`<option value="${o.orderId}">${o.orderId} — ${o.status||'Menunggu'}</option>`).join('');
+    const priority = allOrders.find(o=>o.resi && normalizeStatus(o.status)==='Dikirim') || allOrders.find(o=>o.resi) || allOrders[0];
+    activeOrder = priority;
+    picker.value = priority.orderId;
+    renderTimeline(priority);
+    document.getElementById('trackingCard').style.display = 'block';
+    document.getElementById('orderHistoryList').innerHTML = allOrders.map(o=>`
+      <div class="order-card" data-id="${o.orderId}" onclick="selectOrder('${o.orderId}')">
+        <div class="order-left"><div class="order-id">📦 ${o.orderId}</div><div class="order-meta">📅 ${o.timestamp?o.timestamp.split(' ')[0]:'—'} &nbsp;·&nbsp; ${o.paymentMethod||'—'}</div>${o.resi?`<div class="resi-tag">📮 Resi: ${o.resi}</div>`:''}</div>
+        <div class="order-right"><div class="order-total">${rp(o.totalAmount)}</div><span class="status-badge ${statusClass(o.status)}">${o.status||'Menunggu'}</span></div>
+      </div>`).join('');
+    document.querySelector(`.order-card[data-id="${priority.orderId}"]`)?.classList.add('active');
+  } catch(e){ console.error(e); document.getElementById('orderHistoryList').innerHTML = '<div class="empty">⚠️ Gagal memuat pesanan</div>'; }
+}
+
+document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem('klikva_user'); location.href='index.html'; };
+window.selectOrder = selectOrder;
+window.trackViaCourier = trackViaCourier;
+window.toggleMap = toggleMap;
+loadOrders();
+</script>
+</body>
+</html>

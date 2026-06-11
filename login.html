@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Klikva — Premium Local Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #F7F5EF; font-family: 'Inter', sans-serif; color: #111111; }
+    .register-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .register-card { max-width: 1400px; width: 100%; background: #FFFFFF; border-radius: 2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); display: grid; grid-template-columns: 45% 55%; overflow: hidden; }
+    .left-panel { padding: 3rem 2.5rem; }
+    .logo { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 2rem; display: inline-block; color: #111111; }
+    .logo span { font-weight: 400; color: #6B7280; }
+    .headline h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 0.75rem; }
+    .headline p { color: #6B7280; margin-bottom: 2rem; }
+    .form-group { margin-bottom: 1.5rem; position: relative; }
+    .form-group input, .form-group select { width: 100%; padding: 1rem 0.75rem; font-size: 1rem; border: 1.5px solid #EAEAEA; border-radius: 1rem; outline: none; transition: all 0.2s; }
+    .form-group input:focus, .form-group select:focus { border-color: #111111; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .checkbox-group { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0 1rem; }
+    .checkbox-group label { font-size: 0.85rem; color: #4B5563; }
+    .btn-primary { width: 100%; background: #111111; color: white; padding: 1rem; border-radius: 3rem; font-weight: 700; font-size: 1rem; border: none; cursor: pointer; transition: all 0.2s; }
+    .btn-primary:hover { opacity: 0.85; transform: scale(1.02); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: white; color: #111; border: 1.5px solid #EAEAEA; padding: 0.75rem; border-radius: 2rem; cursor: pointer; width: 100%; margin-top: 0.5rem; font-weight: 600; transition: all 0.2s; }
+    .btn-secondary:hover { background: #F7F5EF; border-color: #111; }
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .timer-text { font-size: 0.7rem; color: #6B7280; text-align: center; margin-top: 0.5rem; }
+    .signin-link { text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: #6B7280; }
+    .signin-link a { color: #111111; font-weight: 700; text-decoration: none; }
+    .right-panel { background-image: url('https://images.unsplash.com/photo-1603513492128-ba7bc9b3e143?q=80&w=2070&auto=format'); background-size: cover; background-position: center; position: relative; padding: 2rem; display: flex; flex-direction: column; justify-content: flex-end; }
+    .right-panel::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.4) 100%); }
+    .glass-card { position: relative; z-index: 2; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-radius: 1.5rem; padding: 1rem; margin-bottom: 1rem; width: 80%; animation: float 6s ease-in-out infinite; }
+    @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+    .glass-card strong { font-size: 1.2rem; display: block; }
+    .error-message { color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem; display: block; }
+    @media (max-width: 1024px) { .register-card { grid-template-columns: 1fr; } .right-panel { min-height: 300px; } .glass-card { width: 48%; display: inline-block; margin: 0.5rem; } }
+    @media (max-width: 640px) { .left-panel { padding: 1.5rem; } .form-row { grid-template-columns: 1fr; } .glass-card { width: 100%; } }
+  </style>
+</head>
+<body>
+<div class="register-container">
+  <div class="register-card">
+    <div class="left-panel">
+      <div class="logo">Klikva<span>.</span></div>
+      <div class="headline">
+        <h1>Join Klikva Today</h1>
+        <p>Create your account to access curated local products and exclusive member offers.</p>
+      </div>
+      <form id="registerForm">
+        <div class="form-group"><input type="text" id="fullname" placeholder="Nama Lengkap" required></div>
+        <div class="form-group"><input type="email" id="email" placeholder="Email Address" required></div>
+        <div class="form-group"><input type="tel" id="phone" placeholder="No. WhatsApp (08/62)" required></div>
+        <div class="form-row">
+          <div class="form-group"><input type="text" id="city" placeholder="Kota" required></div>
+          <div class="form-group"><input type="date" id="dob" required></div>
+        </div>
+        <div class="form-group">
+          <select id="gender" required>
+            <option value="">Jenis Kelamin</option>
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <input type="password" id="password" placeholder="Buat Password" required>
+        </div>
+        <div class="form-group">
+          <input type="password" id="confirmPassword" placeholder="Konfirmasi Password" required>
+        </div>
+        
+        <!-- OTP Section -->
+        <div class="form-group">
+          <input type="text" id="otpCode" placeholder="Kode Verifikasi (6 digit)" style="display:none;">
+          <button type="button" id="sendOtpBtn" class="btn-secondary" onclick="sendOTP()">Kirim Kode Verifikasi</button>
+        </div>
+        <div id="timer" class="timer-text"></div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="promo" checked>
+          <label>Ya, saya ingin menerima promo dan update terbaru</label>
+        </div>
+        <button type="submit" class="btn-primary" id="submitBtn">Daftar Sekarang</button>
+        <div class="signin-link">Sudah punya akun? <a href="registerd.html">Masuk</a></div>
+      </form>
+    </div>
+    <div class="right-panel">
+      <div class="glass-card"><strong>✨ 5000+ Happy Members</strong></div>
+      <div class="glass-card"><strong>🏷️ 100+ Local Brands</strong></div>
+      <div class="glass-card"><strong>⚡ Fast Delivery Indonesia</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======================== KONFIGURASI ========================
+  const API_URL = 'https://api.sheetbest.com/sheets/37e51cb6-e223-41c8-9454-cd2586557b11';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzE6z5YkVHomvR0LYVTH0xivoyz7JR7-xlAG04d4mW_EOzy9P7w9DgIpAA7A3m5T2_fKw/exec';
+  
+  let otpVerified = false;
+  let otpSent = false;
+  let timerInterval = null;
+  let timeLeft = 300;
+  
+  function saveMemberToLocalStorage(memberData) {
+    let allMembers = JSON.parse(localStorage.getItem('klikva_all_members') || '[]');
+    const existingIndex = allMembers.findIndex(m => m.email === memberData.email);
+    if (existingIndex !== -1) {
+      allMembers[existingIndex] = memberData;
+    } else {
+      allMembers.push(memberData);
+    }
+    localStorage.setItem('klikva_all_members', JSON.stringify(allMembers));
+  }
+  
+  function showMessage(msg, isError = false) {
+    let msgDiv = document.getElementById('formMessage');
+    if (!msgDiv) {
+      msgDiv = document.createElement('div');
+      msgDiv.id = 'formMessage';
+      msgDiv.style.marginTop = '1rem';
+      msgDiv.style.padding = '0.75rem';
+      msgDiv.style.borderRadius = '0.75rem';
+      msgDiv.style.fontSize = '0.875rem';
+      document.querySelector('#registerForm').appendChild(msgDiv);
+    }
+    msgDiv.textContent = msg;
+    msgDiv.style.backgroundColor = isError ? '#FEE2E2' : '#DCFCE7';
+    msgDiv.style.color = isError ? '#DC2626' : '#166534';
+    msgDiv.style.display = 'block';
+    setTimeout(() => { if(msgDiv) msgDiv.style.display = 'none'; }, 4000);
+  }
+  
+  // ======================== OTP FUNCTIONS (JSONP) ========================
+  function sendOTP() {
+    const email = document.getElementById('email').value.trim();
+    if (!email) {
+      showMessage('Masukkan email terlebih dahulu', true);
+      return;
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showMessage('Format email tidak valid', true);
+      return;
+    }
+    
+    const btn = document.getElementById('sendOtpBtn');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+    
+    const callbackName = 'otp_callback_' + Date.now();
+    const script = document.createElement('script');
+    
+    window[callbackName] = function(result) {
+      console.log('📩 Response:', result);
+      delete window[callbackName];
+      document.body.removeChild(script);
+      
+      if (result && result.success) {
+        otpSent = true;
+        showMessage(result.message, false);
+        document.getElementById('otpCode').style.display = 'block';
+        startTimer();
+      } else {
+        const errorMsg = result ? result.message : 'Gagal mengirim kode';
+        showMessage(errorMsg, true);
+        btn.disabled = false;
+        btn.textContent = 'Kirim Kode Verifikasi';
+      }
+    };
+    
+    script.src = `${APPS_SCRIPT_URL}?action=sendOTP&email=${encodeURIComponent(email)}&callback=${callbackName}`;
+    script.onerror = () => {
+      delete window[callbackName];
+      document.body.removeChild(script);
+      showMessage('Gagal terhubung ke server', true);
+      btn.disabled = false;
+      btn.textContent = 'Kirim Kode Verifikasi';
+    };
+    
+    document.body.appendChild(script);
+  }
+  
+  function startTimer() {
+    timeLeft = 300;
+    if (timerInterval) clearInterval(timerInterval);
+    
+    timerInterval = setInterval(() => {
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timer').innerHTML = '⏰ Kode kadaluarsa. Silakan kirim ulang.';
+        document.getElementById('sendOtpBtn').disabled = false;
+        document.getElementById('sendOtpBtn').textContent = 'Kirim Ulang Kode';
+        otpVerified = false;
+      } else {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timer').innerHTML = `⏱️ Kode berlaku: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        timeLeft--;
+      }
+    }, 1000);
+  }
+  
+  function verifyOTP() {
+  return new Promise((resolve) => {
+    const email = document.getElementById('email').value.trim();
+    const otp = document.getElementById('otpCode').value.trim();
+    
+    console.log('🔐 Verifikasi OTP:', { email, otp });
+    
+    if (!otp) {
+      showMessage('Masukkan kode verifikasi', true);
+      resolve(false);
+      return;
+    }
+    
+    if (otp.length !== 6 || !/^\d+$/.test(otp)) {
+      showMessage('Kode verifikasi harus 6 digit angka', true);
+      resolve(false);
+      return;
+    }
+    
+    const callbackName = 'verify_callback_' + Date.now();
+    const script = document.createElement('script');
+    
+    // Set timeout untuk menghindari loading forever
+    const timeoutId = setTimeout(() => {
+      if (window[callbackName]) {
+        delete window[callbackName];
+        document.body.removeChild(script);
+        showMessage('❌ Verifikasi timeout. Coba lagi.', true);
+        resolve(false);
+      }
+    }, 10000);
+    
+    window[callbackName] = function(result) {
+      clearTimeout(timeoutId);
+      console.log('📩 Hasil verifikasi dari server:', result);
+      delete window[callbackName];
+      if (script && script.parentNode) document.body.removeChild(script);
+      
+      if (result && result.success) {
+        otpVerified = true;
+        showMessage('✅ Email berhasil diverifikasi!', false);
+        resolve(true);
+      } else {
+        const errorMsg = result ? result.message : 'Verifikasi gagal';
+        showMessage(errorMsg, true);
+        resolve(false);
+      }
+    };
+    
+    script.src = `${APPS_SCRIPT_URL}?action=verifyOTP&email=${encodeURIComponent(email)}&otp=${otp}&callback=${callbackName}`;
+    script.onerror = () => {
+      clearTimeout(timeoutId);
+      delete window[callbackName];
+      if (script && script.parentNode) document.body.removeChild(script);
+      showMessage('❌ Gagal terhubung ke server', true);
+      resolve(false);
+    };
+    
+    document.body.appendChild(script);
+    console.log('📡 Mengirim request ke:', script.src);
+  });
+}
+  
+  // ======================== REGISTRATION ========================
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    const nama = document.getElementById('fullname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const whatsapp = document.getElementById('phone').value.trim();
+    const kota = document.getElementById('city').value.trim();
+    const tgl_lahir = document.getElementById('dob').value;
+    const gender = document.getElementById('gender').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const promo = document.getElementById('promo').checked ? 'Ya' : 'Tidak';
+    
+    if (!nama || !email || !whatsapp || !kota || !tgl_lahir || !gender || !password) {
+      showMessage('Semua field wajib diisi!', true);
+      return;
+    }
+    
+    if (password.length < 6) {
+      showMessage('Password minimal 6 karakter!', true);
+      return;
+    }
+    
+    if (password !== confirmPassword) {
+      showMessage('Password dan konfirmasi password tidak cocok!', true);
+      return;
+    }
+    
+    const phoneRegex = /^(08|8|62)[0-9]{9,13}$/;
+    if (!phoneRegex.test(whatsapp)) {
+      showMessage('Nomor WhatsApp tidak valid (contoh: 081234567890)', true);
+      return;
+    }
+    
+    if (!otpSent) {
+      showMessage('Kirim dan verifikasi kode OTP terlebih dahulu!', true);
+      return;
+    }
+    
+    if (!otpVerified) {
+      const isVerified = await verifyOTP();
+      if (!isVerified) return;
+    }
+    
+    const memberId = 'KLV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(Math.random()*1000);
+    const timestamp = new Date().toLocaleString('id-ID', {timeZone:'Asia/Jakarta'});
+    const jenisKelamin = gender === 'L' ? 'Laki-laki' : 'Perempuan';
+    
+    const payload = {
+      memberId: memberId,
+      timestamp: timestamp,
+      namaLengkap: nama,
+      email: email,
+      whatsapp: whatsapp,
+      kota: kota,
+      tanggalLahir: tgl_lahir,
+      jenisKelamin: jenisKelamin,
+      terimaPromo: promo,
+      password: password,
+      isVerified: true,
+      otpCode: '',
+      otpExpiry: ''
+    };
+    
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mendaftar...';
+    
+    try {
+      const response = await fetch(API_URL, { 
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' }, 
+        body: JSON.stringify(payload) 
+      });
+      
+      if (response.ok) {
+        saveMemberToLocalStorage({
+          memberId: memberId,
+          email: email,
+          namaLengkap: nama,
+          whatsapp: whatsapp,
+          kota: kota,
+          tanggalLahir: tgl_lahir,
+          jenisKelamin: jenisKelamin,
+          terimaPromo: promo,
+          password: password,
+          timestamp: timestamp
+        });
+        
+        showMessage(`✅ Pendaftaran berhasil! Member ID: ${memberId}`);
+        
+        const userData = {
+          isLoggedIn: true,
+          email: email,
+          memberId: memberId,
+          namaLengkap: nama,
+          whatsapp: whatsapp,
+          kota: kota,
+          tanggalLahir: tgl_lahir,
+          jenisKelamin: jenisKelamin,
+          terimaPromo: promo,
+          timestamp: timestamp
+        };
+        localStorage.setItem('klikva_user', JSON.stringify(userData));
+        
+        if (timerInterval) clearInterval(timerInterval);
+        
+        setTimeout(() => { 
+          window.location.href = 'dashboard.html'; 
+        }, 1500);
+      } else {
+        const errorData = await response.json();
+        showMessage(`❌ Gagal: ${errorData.message || 'Coba lagi'}`, true);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showMessage('❌ Gagal terhubung ke server. Cek koneksi internet.', true);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Daftar Sekarang';
+    }
+  });
+</script>
+</body>
+</html>

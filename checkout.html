@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Klikva Fashion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #F7F5EF; font-family: 'Inter', sans-serif; color: #111111; }
+
+    .navbar {
+      background: white; padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #EAEAEA; position: sticky; top: 0; z-index: 100;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; color: #111; text-decoration: none; }
+    .logo span { font-weight: 400; color: #6B7280; }
+    .nav-icons { display: flex; gap: 1rem; align-items: center; }
+    .avatar {
+      width: 36px; height: 36px; background: #111; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; cursor: pointer;
+    }
+
+    /* ── Stock Alert Banner ── */
+    .stock-alert-banner {
+      background: #FEF2F2; border: 1.5px solid #FECACA;
+      border-radius: 1rem; padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem; display: flex; gap: 0.75rem; align-items: flex-start;
+    }
+    .stock-alert-banner .icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 2px; }
+    .stock-alert-banner h4 { font-size: 0.875rem; font-weight: 700; color: #991B1B; margin-bottom: 0.35rem; }
+    .stock-alert-banner ul { padding-left: 1rem; }
+    .stock-alert-banner ul li { font-size: 0.8rem; color: #B91C1C; margin-bottom: 0.2rem; line-height: 1.4; }
+    .stock-alert-banner .fix-link {
+      display: inline-block; margin-top: 0.6rem; font-size: 0.8rem; font-weight: 600;
+      color: #991B1B; text-decoration: underline; cursor: pointer;
+    }
+
+    /* ── Low Stock Warning Banner ── */
+    .stock-low-banner {
+      background: #FFFBEB; border: 1.5px solid #FDE68A;
+      border-radius: 1rem; padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem; display: flex; gap: 0.75rem; align-items: flex-start;
+    }
+    .stock-low-banner .icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 2px; }
+    .stock-low-banner h4 { font-size: 0.875rem; font-weight: 700; color: #92400E; margin-bottom: 0.35rem; }
+    .stock-low-banner ul { padding-left: 1rem; }
+    .stock-low-banner ul li { font-size: 0.8rem; color: #B45309; margin-bottom: 0.2rem; line-height: 1.4; }
+
+    /* ── Order item stok habis ── */
+    .order-item.out-of-stock { background: #FFF5F5; border-radius: 0.75rem; }
+    .out-badge {
+      display: inline-block; background: #DC2626; color: white;
+      font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.45rem;
+      border-radius: 0.35rem; margin-left: 0.4rem; vertical-align: middle;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .low-badge {
+      display: inline-block; background: #D97706; color: white;
+      font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.45rem;
+      border-radius: 0.35rem; margin-left: 0.4rem; vertical-align: middle;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+
+    /* ── Place Order button blocked ── */
+    .place-order-btn.blocked {
+      background: #9CA3AF; cursor: not-allowed; transform: none !important; opacity: 1 !important;
+    }
+    .order-blocked-hint {
+      font-size: 0.75rem; color: #DC2626; text-align: center;
+      margin-top: 0.5rem; font-weight: 500; min-height: 1.1rem;
+    }
+
+    /* ── Existing styles (unchanged) ── */
+    .checkout-container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .checkout-header { margin-bottom: 2rem; }
+    .checkout-header h1 { font-size: 2rem; font-weight: 800; }
+    .checkout-header p { color: #6B7280; margin-top: 0.5rem; }
+    .checkout-grid { display: grid; grid-template-columns: 1fr 400px; gap: 2rem; }
+    .form-section {
+      background: white; border-radius: 1.5rem; padding: 1.5rem;
+      margin-bottom: 1.5rem; border: 1px solid #EAEAEA;
+    }
+    .form-section h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem; color: #111; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.85rem; border: 1.5px solid #EAEAEA;
+      border-radius: 1rem; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #111; }
+    .notes-container textarea {
+      width: 100%; padding: 1rem; border: 1.5px solid #EAEAEA;
+      border-radius: 1rem; font-size: 0.9rem; font-family: 'Inter', sans-serif;
+      transition: all 0.2s; resize: vertical; background: white;
+    }
+    .notes-container textarea:focus { border-color: #111; outline: none; }
+    .promo-container { display: flex; gap: 0.75rem; align-items: center; }
+    .promo-container input {
+      flex: 1; padding: 0.85rem 1rem; border: 1.5px solid #EAEAEA;
+      border-radius: 1rem; font-size: 0.9rem; transition: all 0.2s; background: white;
+    }
+    .promo-container input:focus { border-color: #111; outline: none; }
+    .promo-container button {
+      background: #111; color: white; border: none; padding: 0.85rem 1.5rem;
+      border-radius: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .promo-container button:hover { opacity: 0.85; transform: scale(1.02); }
+    .promo-message { margin-top: 0.5rem; font-size: 0.7rem; padding-left: 0.5rem; }
+    .promo-success { color: #10B981; }
+    .promo-error { color: #DC2626; }
+    .payment-methods { display: flex; flex-direction: column; gap: 0.75rem; }
+    .payment-option {
+      display: flex; align-items: center; gap: 1rem; padding: 1rem;
+      border: 1.5px solid #EAEAEA; border-radius: 1rem; cursor: pointer; transition: all 0.2s;
+    }
+    .payment-option:hover, .payment-option.selected { border-color: #111; background: #F7F5EF; }
+    .payment-option input { width: 18px; height: 18px; cursor: pointer; }
+    .payment-option label { cursor: pointer; font-weight: 500; flex: 1; }
+    .payment-details { margin-top: 1rem; padding: 1rem; background: #F7F5EF; border-radius: 1rem; display: none; }
+    .payment-details.active { display: block; }
+    .bank-info, .qris-info, .cod-info { text-align: center; }
+    .bank-number {
+      font-size: 1.2rem; font-weight: 700; letter-spacing: 2px;
+      background: white; padding: 0.5rem; border-radius: 0.5rem;
+      display: inline-block; margin: 0.5rem 0;
+    }
+    .qris-image {
+      width: 200px; height: 200px; background: white; border-radius: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto; font-size: 3rem; border: 1px solid #EAEAEA;
+    }
+    .copy-btn { background: #111; color: white; border: none; padding: 0.25rem 0.75rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.7rem; }
+    .upload-area {
+      border: 2px dashed #EAEAEA; border-radius: 1rem; padding: 1rem;
+      text-align: center; cursor: pointer; transition: all 0.2s; margin-top: 1rem;
+    }
+    .upload-area:hover { border-color: #111; background: #F7F5EF; }
+    .upload-area input { display: none; }
+    .preview-image { margin-top: 0.5rem; max-width: 100%; max-height: 150px; border-radius: 0.5rem; }
+    .whatsapp-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #25D366; color: white; padding: 0.75rem 1rem;
+      border-radius: 2rem; text-decoration: none; font-weight: 600; margin-top: 1rem;
+    }
+    .whatsapp-note { background: #DCFCE7; padding: 0.75rem; border-radius: 0.75rem; margin-top: 0.5rem; font-size: 0.75rem; }
+    .courier-options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .courier-option {
+      display: flex; align-items: center; gap: 1rem; padding: 1rem;
+      border: 1.5px solid #EAEAEA; border-radius: 1rem; cursor: pointer; transition: all 0.2s;
+    }
+    .courier-option:hover, .courier-option.selected { border-color: #111; background: #F7F5EF; }
+    .courier-option input { width: 18px; height: 18px; cursor: pointer; }
+    .courier-info { flex: 1; }
+    .courier-name { font-weight: 700; }
+    .courier-estimate { font-size: 0.7rem; color: #6B7280; }
+    .courier-price { font-weight: 700; font-size: 0.8rem; }
+    .order-summary {
+      background: white; border-radius: 1.5rem; padding: 1.5rem;
+      border: 1px solid #EAEAEA; position: sticky; top: 100px;
+    }
+    .order-summary h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; }
+    .order-items { max-height: 300px; overflow-y: auto; margin-bottom: 1rem; }
+    .order-item { display: flex; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid #EAEAEA; }
+    .order-item-image {
+      width: 50px; height: 50px; background: #F7F5EF; border-radius: 0.75rem;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+    }
+    .order-item-info { flex: 1; }
+    .order-item-name { font-size: 0.8rem; font-weight: 600; }
+    .order-item-price { font-size: 0.7rem; color: #6B7280; }
+    .order-item-quantity { font-size: 0.7rem; color: #6B7280; }
+    .order-item-stock-warn { font-size: 0.7rem; font-weight: 600; color: #DC2626; margin-top: 0.15rem; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-size: 0.875rem; }
+    .summary-row.total { font-weight: 800; font-size: 1.1rem; border-top: 1px solid #EAEAEA; padding-top: 0.75rem; margin-top: 0.75rem; }
+    .place-order-btn {
+      width: 100%; background: #111; color: white; border: none;
+      padding: 1rem; border-radius: 2rem; font-weight: 700; font-size: 1rem;
+      cursor: pointer; transition: all 0.2s; margin-top: 1rem;
+    }
+    .place-order-btn:hover:not(:disabled):not(.blocked) { opacity: 0.85; transform: scale(1.02); }
+    .place-order-btn:disabled, .place-order-btn.blocked {
+      background: #9CA3AF; cursor: not-allowed; transform: none !important; opacity: 1 !important;
+    }
+    .modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+      z-index: 2000; align-items: center; justify-content: center;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: white; max-width: 500px; width: 90%;
+      padding: 2rem; border-radius: 2rem; text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+    .modal-content .icon { font-size: 4rem; margin-bottom: 1rem; }
+    .modal-content h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .order-id { background: #F7F5EF; padding: 0.75rem; border-radius: 1rem; margin: 1rem 0; font-weight: 700; letter-spacing: 1px; }
+    .payment-instruction { background: #F7F5EF; padding: 1rem; border-radius: 1rem; margin: 1rem 0; text-align: left; font-size: 0.8rem; }
+    .modal-btn { background: #111; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 2rem; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+    footer { background: white; padding: 3rem 2rem 2rem; border-top: 1px solid #EAEAEA; margin-top: 2rem; }
+    .footer-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; max-width: 1400px; margin: 0 auto; }
+    .footer-col h4 { margin-bottom: 1rem; font-size: 0.875rem; }
+    .footer-col a { display: block; color: #6B7280; text-decoration: none; margin-bottom: 0.5rem; font-size: 0.875rem; }
+    .footer-bottom { text-align: center; padding-top: 2rem; margin-top: 2rem; border-top: 1px solid #EAEAEA; color: #6B7280; font-size: 0.75rem; }
+    @media (max-width: 900px) {
+      .checkout-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 640px) {
+      .checkout-container { padding: 1rem; }
+      .navbar { flex-direction: column; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .promo-container { flex-direction: column; }
+      .promo-container button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">Klikva<span>.</span></a>
+  <div class="nav-icons">
+    <div class="avatar" id="avatarDisplay" onclick="window.location.href='dashboard.html'">👤</div>
+  </div>
+</nav>
+
+<div class="checkout-container" id="checkoutContainer">
+  <div style="text-align:center; padding:3rem;">Memuat checkout...</div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" class="modal">
+  <div class="modal-content">
+    <div class="icon">🎉</div>
+    <h3>Order Successful!</h3>
+    <p>Thank you for shopping at Klikva</p>
+    <div class="order-id" id="orderIdDisplay"></div>
+    <div class="payment-instruction" id="paymentInstruction"></div>
+    <a href="#" class="whatsapp-btn" id="whatsappConfirmBtn" style="display:inline-flex;align-items:center;gap:0.5rem;background:#25D366;color:white;padding:0.75rem 1.5rem;border-radius:2rem;text-decoration:none;margin:0.5rem 0;">
+      📱 Send Confirmation via WhatsApp
+    </a>
+    <button class="modal-btn" onclick="continueShopping()">Continue Shopping →</button>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>Klikva.</h4>
+      <p style="color:#6B7280;font-size:0.8rem;">Platform marketplace produk lokal Indonesia premium untuk gaya hidup modern.</p>
+    </div>
+    <div class="footer-col">
+      <h4>SHOP</h4>
+      <a href="shop.html">All Products</a>
+      <a href="#">New Arrivals</a>
+      <a href="#">Best Sellers</a>
+      <a href="#">Sale</a>
+    </div>
+    <div class="footer-col">
+      <h4>SUPPORT</h4>
+      <a href="#">FAQ</a>
+      <a href="#">Shipping Info</a>
+      <a href="#">Returns</a>
+      <a href="#">Contact Us</a>
+    </div>
+    <div class="footer-col">
+      <h4>FOLLOW US</h4>
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">Twitter</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Klikva. Semua hak dilindungi. Dibuat dengan bangga di Indonesia.</div>
+</footer>
+
+<script>
+  // ======================== KONFIGURASI ========================
+  const API_URL = 'https://api.sheetbest.com/sheets/a285c713-96c4-4dd8-aed5-e21b1c85c289';
+  const ADMIN_WHATSAPP = '6285335627469';
+
+  const BANK_ACCOUNTS = {
+    bca:     { name: 'BCA',     number: '123 456 7890', holder: 'Klikva Indonesia' },
+    mandiri: { name: 'Mandiri', number: '987 654 3210', holder: 'Klikva Indonesia' },
+    bni:     { name: 'BNI',     number: '456 789 0123', holder: 'Klikva Indonesia' }
+  };
+  const QRIS_DATA = { qris: 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KlikvaIndonesiaPayment' };
+  const COURIERS = {
+    jne:     { name: 'JNE',         regPrice: 15000, expressPrice: 25000, estimate: '2-3 hari' },
+    jnt:     { name: 'J&T Express', regPrice: 12000, expressPrice: 22000, estimate: '2-3 hari' },
+    sicepat: { name: 'SiCepat',     regPrice: 10000, expressPrice: 20000, estimate: '1-2 hari' }
+  };
+
+  // ── Data produk — sinkron dengan cart.html (termasuk field stock) ──
+  const products = [
+    { id: 1,  name: "Regular Boot Lunch Shirt - Sage Green",  price: 795000,   image: "👔", stock: 8  },
+    { id: 5,  name: "Premium Cotton Hoodie - Oversized",       price: 299000,   image: "🧥", stock: 0  },
+    { id: 10, name: "Denim Jacket - Washed Blue",              price: 379000,   image: "🧥", stock: 3  },
+    { id: 13, name: "Plain White T-Shirt - 3 Pack",            price: 149000,   image: "👕", stock: 50 },
+    { id: 14, name: "Slim Fit Chino Pants",                    price: 289000,   image: "👖", stock: 0  },
+    { id: 7,  name: "Floral Summer Dress",                     price: 189000,   image: "👗", stock: 12 },
+    { id: 11, name: "High-Waist Trousers",                     price: 249000,   image: "👖", stock: 2  },
+    { id: 15, name: "Cashmere Sweater - Beige",                price: 459000,   image: "🧥", stock: 7  },
+    { id: 16, name: "Silk Blouse - Cream",                     price: 329000,   image: "👚", stock: 15 },
+    { id: 8,  name: "Minimalist Tote Bag",                     price: 159000,   image: "👜", stock: 20 },
+    { id: 17, name: "Leather Wallet - Premium",                price: 189000,   image: "👛", stock: 9  },
+    { id: 18, name: "Sunglasses Aviator",                      price: 249000,   image: "🕶️", stock: 0  },
+    { id: 2,  name: "Portahub & Bluetooth Headphone",          price: 205900,   image: "🎧", stock: 4  },
+    { id: 4,  name: "MacBook Pro 15-inch - M3 Chip",           price: 969990,   image: "💻", stock: 2  },
+    { id: 9,  name: "Smart Watch Series 9",                    price: 899000,   image: "⌚", stock: 11 },
+    { id: 12, name: "Wireless Earbuds Pro",                    price: 299000,   image: "🎧", stock: 6  },
+    { id: 3,  name: "M.A. Connel Silky Mother Lipstick",       price: 360990,   image: "💄", stock: 30 },
+    { id: 19, name: "Foundation Matte Finish",                  price: 189000,   image: "✨", stock: 18 },
+    { id: 6,  name: "Leather Sneakers - Limited Edition",      price: 450000,   image: "👟", stock: 0  },
+    { id: 20, name: "Running Shoes - Ultra Boost",             price: 899000,   image: "👟", stock: 5  },
+    { id: 21, name: "iPhone 15 Pro Max",                       price: 18999000, image: "📱", stock: 3  }
+  ];
+
+  let selectedPayment = 'bank_transfer';
+  let selectedCourier = 'jne';
+  let courierType     = 'reguler';
+  let discount        = 0;
+
+  // ======================== STOCK HELPERS ========================
+
+  /**
+   * Cek status stok satu produk terhadap qty yang diminta.
+   * Return: { status: 'out' | 'low' | 'ok', message }
+   */
+  function checkStock(product, requestedQty) {
+    if (product.stock === null || product.stock === undefined) {
+      return { status: 'ok', message: 'Stok tersedia' };
+    }
+    if (product.stock === 0) {
+      return { status: 'out', message: 'Stok habis' };
+    }
+    if (requestedQty > product.stock) {
+      return { status: 'out', message: `Stok tidak cukup (tersisa ${product.stock})` };
+    }
+    if (product.stock <= 3) {
+      return { status: 'low', message: `Hampir habis! Sisa ${product.stock}` };
+    }
+    return { status: 'ok', message: 'Stok tersedia' };
+  }
+
+  /**
+   * Validasi seluruh cart.
+   * Return { out: [...], low: [...] }
+   */
+  function validateCartStock() {
+    const cart = getCart();
+    const issues = { out: [], low: [] };
+    cart.forEach(item => {
+      const product = products.find(p => p.id === item.id);
+      if (!product) return;
+      const result = checkStock(product, item.quantity);
+      if (result.status === 'out') {
+        issues.out.push({ product, qty: item.quantity, message: result.message });
+      } else if (result.status === 'low') {
+        issues.low.push({ product, qty: item.quantity, message: result.message });
+      }
+    });
+    return issues;
+  }
+
+  // ======================== CART ========================
+
+  function getCart() {
+    return JSON.parse(localStorage.getItem('klikva_cart') || '[]');
+  }
+  function clearCart() {
+    localStorage.setItem('klikva_cart', '[]');
+  }
+  function generateOrderId() {
+    const d = new Date();
+    return `KLV-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.floor(Math.random()*10000).toString().padStart(4,'0')}`;
+  }
+  function formatRupiah(n) {
+    return 'Rp ' + (n || 0).toLocaleString('id-ID');
+  }
+  function getSubtotal() {
+    return getCart().reduce((sum, item) => {
+      const p = products.find(x => x.id === item.id);
+      return sum + (p ? p.price * item.quantity : 0);
+    }, 0);
+  }
+  function getShipping() {
+    const c = COURIERS[selectedCourier];
+    return courierType === 'express' ? c.expressPrice : c.regPrice;
+  }
+  function getTotal() { return getSubtotal() + getShipping() - discount; }
+
+  // ======================== UPDATE STOK ========================
+  async function updateProductStock(cartItems) {
+    let productsData = JSON.parse(localStorage.getItem('kv_products') || '[]');
+    if (!productsData.length) return false;
+    let updated = false;
+    for (const cartItem of cartItems) {
+      const idx = productsData.findIndex(p => p.id === cartItem.id);
+      if (idx !== -1) {
+        productsData[idx].stock = Math.max(0, productsData[idx].stock - cartItem.quantity);
+        updated = true;
+      }
+    }
+    if (updated) {
+      localStorage.setItem('kv_products', JSON.stringify(productsData));
+      localStorage.setItem('klikva_products_cache', JSON.stringify(productsData));
+      localStorage.setItem('klikva_products_cache_time', Date.now().toString());
+    }
+    return updated;
+  }
+
+  // ======================== EMAIL ========================
+  function sendOrderConfirmationEmail(orderData) {
+    const subject = encodeURIComponent(`Order Confirmation - ${orderData.orderId}`);
+    const body    = encodeURIComponent(`Halo ${orderData.customerName},\n\nTerima kasih telah berbelanja di Klikva!\n\nOrder ID: ${orderData.orderId}\nTotal: ${formatRupiah(orderData.totalAmount)}\nMetode: ${orderData.paymentMethod}\n\nKlikva Indonesia`);
+    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${orderData.customerEmail}&su=${subject}&body=${body}`, '_blank');
+  }
+
+  // ======================== RENDER CHECKOUT ========================
+  function renderCheckout() {
+    const cart     = getCart();
+    const user     = localStorage.getItem('klikva_user');
+    const userData = user ? JSON.parse(user) : null;
+
+    if (cart.length === 0) {
+      document.getElementById('checkoutContainer').innerHTML = `
+        <div style="text-align:center;padding:3rem;">
+          <h2>Keranjang kamu kosong</h2>
+          <p>Silakan tambahkan produk terlebih dahulu.</p>
+          <a href="shop.html" style="display:inline-block;margin-top:1rem;background:#111;color:white;padding:0.75rem 1.5rem;border-radius:2rem;text-decoration:none;">Belanja Sekarang →</a>
+        </div>`;
+      return;
+    }
+
+    // ── Cek stok saat halaman dimuat ──
+    const stockIssues  = validateCartStock();
+    const hasOutOfStock = stockIssues.out.length > 0;
+    const hasLowStock   = stockIssues.low.length > 0;
+
+    // ── Banner stok habis ──
+    const outBannerHtml = hasOutOfStock ? `
+      <div class="stock-alert-banner">
+        <span class="icon">🚫</span>
+        <div>
+          <h4>Beberapa produk tidak dapat diproses!</h4>
+          <ul>
+            ${stockIssues.out.map(i =>
+              `<li><strong>${i.product.name.substring(0, 45)}</strong> — ${i.message}</li>`
+            ).join('')}
+          </ul>
+          <span class="fix-link" onclick="window.location.href='cart.html'">← Kembali ke keranjang untuk menghapus produk ini</span>
+        </div>
+      </div>` : '';
+
+    // ── Banner stok hampir habis ──
+    const lowBannerHtml = hasLowStock ? `
+      <div class="stock-low-banner">
+        <span class="icon">⚠️</span>
+        <div>
+          <h4>Stok hampir habis, segera selesaikan pesanan!</h4>
+          <ul>
+            ${stockIssues.low.map(i =>
+              `<li><strong>${i.product.name.substring(0, 45)}</strong> — ${i.message}</li>`
+            ).join('')}
+          </ul>
+        </div>
+      </div>` : '';
+
+    const container = document.getElementById('checkoutContainer');
+    container.innerHTML = `
+      <div class="checkout-header">
+        <h1>Checkout</h1>
+        <p>Lengkapi informasi pesanan kamu</p>
+      </div>
+
+      ${outBannerHtml}
+      ${lowBannerHtml}
+
+      <div class="checkout-grid">
+        <!-- KIRI: Form -->
+        <div>
+          <div class="form-section">
+            <h3>📦 Shipping Information</h3>
+            <div class="form-row">
+              <div class="form-group"><label>Nama Lengkap *</label><input type="text" id="fullName" value="${userData?.namaLengkap || ''}"></div>
+              <div class="form-group"><label>Email *</label><input type="email" id="email" value="${userData?.email || ''}"></div>
+            </div>
+            <div class="form-group"><label>No. HP *</label><input type="tel" id="phone" value="${userData?.whatsapp || ''}"></div>
+            <div class="form-group"><label>Alamat *</label><textarea id="address" placeholder="Nama jalan, nomor, kecamatan..."></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Kota *</label><input type="text" id="city" value="${userData?.kota || ''}"></div>
+              <div class="form-group"><label>Kode Pos *</label><input type="text" id="postalCode"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>🚚 Pilih Kurir</h3>
+            <div class="courier-options">
+              ${Object.keys(COURIERS).map(key => `
+                <div class="courier-option ${selectedCourier === key ? 'selected' : ''}" onclick="selectCourier('${key}')">
+                  <input type="radio" name="courier" ${selectedCourier === key ? 'checked' : ''}>
+                  <div class="courier-info">
+                    <div class="courier-name">${COURIERS[key].name}</div>
+                    <div class="courier-estimate">Estimasi: ${COURIERS[key].estimate}</div>
+                  </div>
+                  <div class="courier-price">Reguler: ${formatRupiah(COURIERS[key].regPrice)}<br>Express: ${formatRupiah(COURIERS[key].expressPrice)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>📝 Catatan</h3>
+            <div class="notes-container">
+              <textarea id="notes" rows="3" placeholder="Tambah catatan untuk penjual (opsional)"></textarea>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>🎟️ Kode Promo</h3>
+            <div class="promo-container">
+              <input type="text" id="promoInput" placeholder="WELCOME10 / FREESHIP">
+              <button onclick="applyPromo()">Terapkan</button>
+            </div>
+            <div id="promoMessage" class="promo-message"></div>
+          </div>
+
+          <div class="form-section">
+            <h3>💳 Metode Pembayaran</h3>
+            <div class="payment-methods">
+              <div class="payment-option ${selectedPayment === 'bank_transfer' ? 'selected' : ''}" onclick="selectPayment('bank_transfer')">
+                <input type="radio" name="payment" ${selectedPayment === 'bank_transfer' ? 'checked' : ''}><label>🏦 Bank Transfer (BCA / Mandiri / BNI)</label>
+              </div>
+              <div class="payment-option ${selectedPayment === 'qris' ? 'selected' : ''}" onclick="selectPayment('qris')">
+                <input type="radio" name="payment" ${selectedPayment === 'qris' ? 'checked' : ''}><label>📱 QRIS</label>
+              </div>
+              <div class="payment-option ${selectedPayment === 'cod' ? 'selected' : ''}" onclick="selectPayment('cod')">
+                <input type="radio" name="payment" ${selectedPayment === 'cod' ? 'checked' : ''}><label>🚚 Cash on Delivery (COD)</label>
+              </div>
+            </div>
+            <div id="paymentDetails" class="payment-details"></div>
+            <div class="upload-area" id="uploadArea" style="display:none;" onclick="document.getElementById('proofFile').click()">
+              <div>📸 Upload Bukti Transfer</div>
+              <input type="file" id="proofFile" accept="image/*" onchange="previewImage(this)">
+              <img id="preview" class="preview-image" style="display:none;">
+              <div class="whatsapp-note"><strong>📱 Atau kirim via WhatsApp:</strong><br>Kirim bukti transfer ke <strong>0853-3562-7469</strong> dengan Order ID kamu</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KANAN: Order Summary -->
+        <div>
+          <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div class="order-items" id="orderItems"></div>
+            <div id="summaryDetails"></div>
+            <button
+              class="place-order-btn ${hasOutOfStock ? 'blocked' : ''}"
+              id="placeOrderBtn"
+              ${hasOutOfStock ? 'disabled' : ''}
+            >
+              ${hasOutOfStock ? '🚫 Ada Stok Habis' : 'Place Order →'}
+            </button>
+            ${hasOutOfStock ? '<div class="order-blocked-hint">Kembali ke keranjang &amp; hapus produk stok habis</div>' : '<div class="order-blocked-hint"></div>'}
+          </div>
+        </div>
+      </div>
+    `;
+
+    renderPaymentDetails();
+    renderOrderItems();
+    renderSummary();
+
+    // Pasang event listener tombol
+    const btn = document.getElementById('placeOrderBtn');
+    if (btn && !hasOutOfStock) {
+      btn.addEventListener('click', placeOrder);
+    }
+
+    const uploadArea = document.getElementById('uploadArea');
+    if (uploadArea) {
+      uploadArea.style.display = (selectedPayment === 'bank_transfer' || selectedPayment === 'qris') ? 'block' : 'none';
+    }
+  }
+
+  // ======================== RENDER HELPERS ========================
+
+  function renderPaymentDetails() {
+    const el = document.getElementById('paymentDetails');
+    if (!el) return;
+    if (selectedPayment === 'bank_transfer') {
+      el.innerHTML = `<div class="bank-info"><p>Transfer ke:</p>
+        <div><strong>BCA</strong><br><div class="bank-number">${BANK_ACCOUNTS.bca.number}</div>a.n. ${BANK_ACCOUNTS.bca.holder} <button class="copy-btn" onclick="copyToClipboard('${BANK_ACCOUNTS.bca.number}')">Copy</button></div>
+        <div style="margin-top:0.5rem;"><strong>Mandiri</strong><br><div class="bank-number">${BANK_ACCOUNTS.mandiri.number}</div>a.n. ${BANK_ACCOUNTS.mandiri.holder} <button class="copy-btn" onclick="copyToClipboard('${BANK_ACCOUNTS.mandiri.number}')">Copy</button></div>
+        <div style="margin-top:0.5rem;"><strong>BNI</strong><br><div class="bank-number">${BANK_ACCOUNTS.bni.number}</div>a.n. ${BANK_ACCOUNTS.bni.holder} <button class="copy-btn" onclick="copyToClipboard('${BANK_ACCOUNTS.bni.number}')">Copy</button></div>
+        <p style="font-size:0.7rem;margin-top:0.5rem;">*Upload bukti transfer setelah checkout</p></div>`;
+    } else if (selectedPayment === 'qris') {
+      el.innerHTML = `<div class="qris-info"><p>Scan QRIS di bawah:</p><div class="qris-image"><img src="${QRIS_DATA.qris}" style="width:180px;"></div><p style="font-size:0.7rem;">*Upload bukti setelah checkout</p></div>`;
+    } else {
+      el.innerHTML = `<div class="cod-info"><p>✅ Bayar tunai saat paket tiba</p><p style="font-size:0.7rem;">*Tidak perlu upload bukti</p></div>`;
+    }
+    el.classList.add('active');
+  }
+
+  function renderOrderItems() {
+    const cart = getCart();
+    const el   = document.getElementById('orderItems');
+    if (!el) return;
+    el.innerHTML = cart.map(item => {
+      const product     = products.find(p => p.id === item.id);
+      if (!product) return '';
+      const stockResult = checkStock(product, item.quantity);
+      const isOut       = stockResult.status === 'out';
+      const isLow       = stockResult.status === 'low';
+      const badge       = isOut ? '<span class="out-badge">Stok Habis</span>' : isLow ? '<span class="low-badge">Hampir Habis</span>' : '';
+      const warn        = isOut ? `<div class="order-item-stock-warn">🚫 ${stockResult.message}</div>` : isLow ? `<div class="order-item-stock-warn" style="color:#D97706;">⚠️ ${stockResult.message}</div>` : '';
+      return `
+        <div class="order-item ${isOut ? 'out-of-stock' : ''}">
+          <div class="order-item-image">${product.image}</div>
+          <div class="order-item-info">
+            <div class="order-item-name">${product.name.substring(0,35)}... ${badge}</div>
+            <div class="order-item-price">${formatRupiah(product.price)}</div>
+            <div class="order-item-quantity">Qty: ${item.quantity}</div>
+            ${warn}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderSummary() {
+    const subtotal = getSubtotal();
+    const shipping = getShipping();
+    const total    = getTotal();
+    const el       = document.getElementById('summaryDetails');
+    if (!el) return;
+    el.innerHTML = `
+      <div class="summary-row"><span>Subtotal</span><span>${formatRupiah(subtotal)}</span></div>
+      <div class="summary-row"><span>Ongkir (${COURIERS[selectedCourier]?.name} - ${courierType === 'express' ? 'Express' : 'Reguler'})</span><span>${formatRupiah(shipping)}</span></div>
+      ${discount > 0 ? `<div class="summary-row"><span>Diskon</span><span style="color:#10B981;">-${formatRupiah(discount)}</span></div>` : ''}
+      <div class="summary-row total"><span>Total</span><span>${formatRupiah(total)}</span></div>`;
+  }
+
+  function selectCourier(c)  { selectedCourier = c; renderCheckout(); }
+  function selectPayment(p)  { selectedPayment = p; renderCheckout(); }
+
+  function applyPromo() {
+    const promoInput = document.getElementById('promoInput');
+    const msgDiv     = document.getElementById('promoMessage');
+    if (!promoInput || !msgDiv) return;
+    const promo    = promoInput.value.trim().toUpperCase();
+    const subtotal = getSubtotal();
+    const shipping = getShipping();
+    if (promo === 'WELCOME10') {
+      discount = Math.floor(subtotal * 0.1);
+      msgDiv.innerHTML = '✅ Kode WELCOME10 berhasil! Diskon 10%';
+      msgDiv.className = 'promo-message promo-success';
+    } else if (promo === 'FREESHIP') {
+      discount = shipping;
+      msgDiv.innerHTML = '✅ Kode FREESHIP berhasil! Gratis ongkir';
+      msgDiv.className = 'promo-message promo-success';
+    } else if (!promo) {
+      discount = 0; msgDiv.innerHTML = ''; msgDiv.className = 'promo-message';
+    } else {
+      discount = 0;
+      msgDiv.innerHTML = '❌ Kode tidak valid. Coba WELCOME10 atau FREESHIP';
+      msgDiv.className = 'promo-message promo-error';
+    }
+    renderSummary();
+    setTimeout(() => { msgDiv.innerHTML = ''; msgDiv.className = 'promo-message'; }, 3000);
+  }
+
+  function copyToClipboard(t) { navigator.clipboard.writeText(t); alert('Nomor rekening disalin!'); }
+
+  function previewImage(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const prev = document.getElementById('preview');
+      if (prev) { prev.src = e.target.result; prev.style.display = 'block'; }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ======================== PLACE ORDER ========================
+  async function placeOrder() {
+    // 1. Validasi form
+    const fullName   = document.getElementById('fullName')?.value.trim();
+    const email      = document.getElementById('email')?.value.trim();
+    const phone      = document.getElementById('phone')?.value.trim();
+    const address    = document.getElementById('address')?.value.trim();
+    const city       = document.getElementById('city')?.value.trim();
+    const postalCode = document.getElementById('postalCode')?.value.trim();
+    const notes      = document.getElementById('notes')?.value.trim() || '';
+
+    if (!fullName || !email || !phone || !address || !city || !postalCode) {
+      alert('Harap isi semua kolom yang wajib diisi (*)');
+      return;
+    }
+    if (!phone.match(/^(08|8|62)[0-9]{9,13}$/)) {
+      alert('Format nomor HP tidak valid. Gunakan format 08xxxxxxxxxx');
+      return;
+    }
+
+    // 2. ── VALIDASI STOK FINAL sebelum submit ──
+    const stockIssues = validateCartStock();
+    if (stockIssues.out.length > 0) {
+      const names = stockIssues.out.map(i => `• ${i.product.name.substring(0, 40)}`).join('\n');
+      alert(`❌ Order dibatalkan!\n\nProduk berikut stoknya habis:\n${names}\n\nKembali ke keranjang dan hapus produk tersebut.`);
+      // Redirect ke keranjang agar user bisa fix
+      setTimeout(() => { window.location.href = 'cart.html'; }, 500);
+      return;
+    }
+
+    // 3. Siapkan data order
+    const cart       = getCart();
+    const subtotal   = getSubtotal();
+    const shipping   = getShipping();
+    const total      = getTotal();
+    const orderId    = generateOrderId();
+    const timestamp  = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+    const orderItems = cart.map(item => {
+      const p = products.find(x => x.id === item.id);
+      return { id: item.id, name: p?.name, quantity: item.quantity, price: p?.price };
+    });
+
+    const orderData = {
+      orderId, timestamp,
+      customerName: fullName, customerEmail: email, customerPhone: phone,
+      shippingAddress: address, shippingCity: city, postalCode, notes,
+      courier: COURIERS[selectedCourier]?.name,
+      courierType: courierType === 'express' ? 'Express' : 'Reguler',
+      paymentMethod: selectedPayment === 'bank_transfer' ? 'Bank Transfer' : selectedPayment === 'qris' ? 'QRIS' : 'COD',
+      subtotal, shippingCost: shipping, discount, totalAmount: total,
+      items: JSON.stringify(orderItems), status: 'Menunggu Pembayaran'
+    };
+
+    // 4. Disable tombol
+    const btn = document.getElementById('placeOrderBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData)
+      });
+
+      if (response.ok) {
+        clearCart();
+        await updateProductStock(cart);
+
+        // Tampilkan modal sukses
+        let paymentText = '';
+        if (selectedPayment === 'bank_transfer') {
+          paymentText = `Transfer ke:\nBCA: ${BANK_ACCOUNTS.bca.number} a.n. ${BANK_ACCOUNTS.bca.holder}\nMandiri: ${BANK_ACCOUNTS.mandiri.number}\nBNI: ${BANK_ACCOUNTS.bni.number}`;
+        } else if (selectedPayment === 'qris') {
+          paymentText = 'Scan QRIS untuk menyelesaikan pembayaran';
+        } else {
+          paymentText = 'Bayar tunai saat paket tiba';
+        }
+        document.getElementById('orderIdDisplay').innerText = orderId;
+        document.getElementById('paymentInstruction').innerHTML = paymentText.replace(/\n/g, '<br>');
+
+        const waMsg = `Halo Klikva, saya sudah melakukan pembayaran untuk order: ${orderId}\nNama: ${fullName}\nTotal: ${formatRupiah(total)}\nMohon konfirmasi.`;
+        document.getElementById('whatsappConfirmBtn').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
+
+        sendOrderConfirmationEmail(orderData);
+        document.getElementById('successModal').classList.add('active');
+      } else {
+        alert('Gagal membuat order. Silakan coba lagi.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Koneksi bermasalah. Periksa internet kamu.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Place Order →'; }
+    }
+  }
+
+  function continueShopping() { window.location.href = 'shop.html'; }
+
+  // ======================== INIT ========================
+  const user = localStorage.getItem('klikva_user');
+  if (!user) {
+    alert('Silakan login terlebih dahulu untuk checkout.');
+    window.location.href = 'login.html';
+  } else {
+    const userData   = JSON.parse(user);
+    const avatarElem = document.getElementById('avatarDisplay');
+    if (avatarElem) avatarElem.innerHTML = (userData.namaLengkap || 'M').charAt(0).toUpperCase();
+    renderCheckout();
+  }
+</script>
+</body>
+</html>

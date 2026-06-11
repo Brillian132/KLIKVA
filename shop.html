@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klikva Fashion — Toko Pakaian & Aksesoris Premium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #F7F5EF;
+      font-family: 'Inter', sans-serif;
+      color: #111111;
+    }
+
+    /* ========== NAVBAR ========== */
+    .navbar {
+      background: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #EAEAEA;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #111;
+      text-decoration: none;
+    }
+    .logo span { font-weight: 400; color: #6B7280; }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #6B7280;
+      font-weight: 500;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-links a.active { color: #111; }
+    .nav-icons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: #111;
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 50%;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #111;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      margin: 1.5rem;
+      border-radius: 2rem;
+      padding: 4rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .hero-content h3 {
+      color: #10B981;
+      font-size: 0.875rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .hero-content h1 {
+      color: white;
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .hero-content p {
+      color: #9CA3AF;
+      margin-bottom: 1.5rem;
+      max-width: 400px;
+    }
+    .hero-btn {
+      background: white;
+      color: #111;
+      padding: 0.75rem 1.5rem;
+      border-radius: 2rem;
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+    .hero-btn:hover { transform: scale(1.05); }
+    .hero-badge {
+      background: rgba(255,255,255,0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      color: white;
+      font-size: 0.875rem;
+    }
+
+    /* ========== CATEGORIES HORIZONTAL SCROLL ========== */
+    .section {
+      padding: 3rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .section-header h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    .section-link {
+      color: #6B7280;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    
+    /* Categories wrapper with scroll */
+    .categories-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .scroll-btn {
+      background: white;
+      border: 1px solid #EAEAEA;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+    .scroll-btn:hover {
+      background: #111;
+      color: white;
+      border-color: #111;
+    }
+    .categories-scroll {
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex: 1;
+    }
+    .categories-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .categories-grid {
+      display: flex;
+      gap: 1rem;
+      min-width: min-content;
+    }
+    .category-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid #EAEAEA;
+      flex-shrink: 0;
+      min-width: 100px;
+    }
+    .category-card:hover, .category-card.active {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      border-color: #111;
+      background: #111;
+      color: white;
+    }
+    .category-icon { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .category-name { font-weight: 600; font-size: 0.75rem; }
+
+    /* ========== FILTER HARGA MINIMALIS ========== */
+    .filter-wrapper {
+      margin-bottom: 1.5rem;
+    }
+    .filter-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      background: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      width: fit-content;
+      border: 1px solid #EAEAEA;
+      transition: all 0.2s;
+    }
+    .filter-toggle:hover {
+      border-color: #111;
+      background: #F7F5EF;
+    }
+    .filter-toggle .filter-icon {
+      font-size: 1rem;
+    }
+    .filter-toggle .filter-text {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .filter-toggle .arrow {
+      font-size: 0.7rem;
+      transition: transform 0.2s;
+    }
+    .filter-toggle.open .arrow {
+      transform: rotate(180deg);
+    }
+    
+    .filter-panel {
+      display: none;
+      background: white;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      margin-top: 0.75rem;
+      border: 1px solid #EAEAEA;
+    }
+    .filter-panel.show {
+      display: block;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .filter-price-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #F7F5EF;
+      padding: 0.4rem 0.8rem;
+      border-radius: 2rem;
+    }
+    .filter-price-group span {
+      color: #6B7280;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .filter-price-group input {
+      border: none;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      width: 95px;
+      outline: none;
+      padding: 0.2rem 0;
+    }
+    .filter-price-group input:focus {
+      border-bottom: 1px solid #111;
+    }
+    .filter-separator {
+      color: #6B7280;
+      font-size: 0.8rem;
+    }
+    .filter-apply {
+      background: #111;
+      color: white;
+      border: none;
+      padding: 0.4rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .filter-apply:hover {
+      opacity: 0.85;
+    }
+    .filter-reset {
+      background: white;
+      border: 1px solid #EAEAEA;
+      padding: 0.4rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 500;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-reset:hover {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #DC2626;
+    }
+    .filter-badge {
+      background: #111;
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2rem;
+      margin-left: 0.5rem;
+    }
+
+    /* ========== PRODUCT GRID ========== */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    .product-card {
+      background: white;
+      border-radius: 1rem;
+      overflow: hidden;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: 1px solid #EAEAEA;
+    }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,0.1); }
+    .product-image {
+      background: #F7F5EF;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+    .product-info { padding: 1rem; }
+    .product-category {
+      font-size: 0.7rem;
+      color: #6B7280;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .product-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      line-height: 1.3;
+    }
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .stars { color: #FBBF24; font-size: 0.75rem; }
+    .reviews { font-size: 0.65rem; color: #6B7280; }
+    .price {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .current-price { font-weight: 800; font-size: 1rem; }
+    .old-price {
+      font-size: 0.7rem;
+      color: #9CA3AF;
+      text-decoration: line-through;
+    }
+    .discount {
+      background: #FEE2E2;
+      color: #DC2626;
+      font-size: 0.65rem;
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.5rem;
+    }
+    .add-to-cart {
+      width: 100%;
+      background: #111;
+      color: white;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 0.5rem;
+    }
+    .add-to-cart:hover { opacity: 0.85; }
+
+    .wishlist-btn {
+      width: 100%;
+      background: white;
+      border: 1px solid #EAEAEA;
+      padding: 0.5rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #111;
+    }
+    .wishlist-btn:hover {
+      background: #FEE2E2;
+      border-color: #DC2626;
+    }
+    .wishlist-btn.active {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: white;
+    }
+
+    .active-filter {
+      display: inline-block;
+      background: #111;
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      margin-left: 1rem;
+    }
+    .reset-filter {
+      color: #DC2626;
+      cursor: pointer;
+      margin-left: 0.5rem;
+      font-size: 0.7rem;
+    }
+
+    /* ========== PAGINATION ========== */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      background: white;
+      border: 1px solid #EAEAEA;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .page-btn:hover {
+      background: #111;
+      color: white;
+      border-color: #111;
+    }
+    .page-btn.active {
+      background: #111;
+      color: white;
+      border-color: #111;
+    }
+    .page-btn.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .empty-products {
+      text-align: center;
+      padding: 4rem;
+      background: white;
+      border-radius: 1rem;
+      border: 1px solid #EAEAEA;
+      grid-column: 1/-1;
+    }
+    .empty-products-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    .empty-products h4 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .empty-products p {
+      color: #6B7280;
+      margin-bottom: 1.5rem;
+    }
+    .empty-products button {
+      background: #111;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: 2rem;
+      cursor: pointer;
+    }
+
+    /* ========== BANNER ========== */
+    .banner {
+      background: linear-gradient(135deg, #111 0%, #333 100%);
+      margin: 2rem;
+      border-radius: 2rem;
+      padding: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .banner h3 { color: white; font-size: 1.5rem; font-weight: 700; }
+    .banner p { color: #9CA3AF; margin-top: 0.5rem; }
+    .banner-btn {
+      background: white;
+      color: #111;
+      padding: 0.75rem 2rem;
+      border-radius: 2rem;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: white;
+      padding: 3rem 2rem 2rem;
+      border-top: 1px solid #EAEAEA;
+      margin-top: 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .footer-col h4 { margin-bottom: 1rem; font-size: 0.875rem; }
+    .footer-col a {
+      display: block;
+      color: #6B7280;
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      margin-top: 2rem;
+      border-top: 1px solid #EAEAEA;
+      color: #6B7280;
+      font-size: 0.75rem;
+    }
+
+    /* Toast message */
+    .toast-msg {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 2rem;
+      font-size: 0.875rem;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast-msg.show {
+      opacity: 1;
+    }
+
+    /* ========== LIVE CHAT WIDGET ========== */
+    .chat-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+    .chat-toggle {
+      width: 60px;
+      height: 60px;
+      background: #111;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transition: all 0.2s;
+      color: white;
+      font-size: 1.5rem;
+      position: relative;
+    }
+    .chat-toggle:hover {
+      transform: scale(1.05);
+    }
+    .chat-unread {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #DC2626;
+      color: white;
+      font-size: 0.6rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 1rem;
+      min-width: 18px;
+      text-align: center;
+    }
+    .chat-panel {
+      display: none;
+      position: absolute;
+      bottom: 70px;
+      right: 0;
+      width: 350px;
+      height: 450px;
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #EAEAEA;
+    }
+    .chat-panel.show {
+      display: flex;
+    }
+    .chat-header {
+      padding: 1rem;
+      background: #111;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-header span:first-child {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .chat-close {
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      background: #F7F5EF;
+    }
+    .chat-message {
+      display: flex;
+      margin-bottom: 0.5rem;
+    }
+    .chat-message.customer {
+      justify-content: flex-end;
+    }
+    .chat-message.admin {
+      justify-content: flex-start;
+    }
+    .chat-bubble {
+      max-width: 80%;
+      padding: 0.5rem 0.8rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      word-break: break-word;
+    }
+    .chat-message.customer .chat-bubble {
+      background: #111;
+      color: white;
+      border-radius: 1rem 1rem 0.25rem 1rem;
+    }
+    .chat-message.admin .chat-bubble {
+      background: white;
+      color: #111;
+      border: 1px solid #EAEAEA;
+      border-radius: 1rem 1rem 1rem 0.25rem;
+    }
+    .chat-time {
+      font-size: 0.55rem;
+      opacity: 0.6;
+      margin-top: 0.2rem;
+    }
+    .chat-input-area {
+      padding: 1rem;
+      border-top: 1px solid #EAEAEA;
+      display: flex;
+      gap: 0.5rem;
+      background: white;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 0.6rem;
+      border: 1px solid #EAEAEA;
+      border-radius: 2rem;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+    }
+    .chat-input:focus {
+      border-color: #111;
+    }
+    .chat-send {
+      background: #111;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .chat-empty {
+      text-align: center;
+      color: #6B7280;
+      font-size: 0.7rem;
+      padding: 1rem;
+    }
+
+    @media (max-width: 1024px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-row { flex-direction: column; align-items: flex-start; }
+      .chat-panel { width: 300px; height: 400px; }
+    }
+    @media (max-width: 640px) {
+      .products-grid { grid-template-columns: 1fr; }
+      .hero { text-align: center; }
+      .navbar { flex-direction: column; }
+      .scroll-btn { display: none; }
+      .categories-scroll { overflow-x: auto; }
+      .pagination { gap: 0.25rem; }
+      .page-btn { padding: 0.3rem 0.6rem; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="logo">Klikva<span>.</span></a>
+  <div class="nav-links">
+    <a onclick="filterByCategory('ALL')" class="nav-link">All Categories</a>
+    <a onclick="filterByCategory('NEW')" class="nav-link">New Arrival</a>
+    <a onclick="filterByCategory('SALE')" class="nav-link">Sale</a>
+    <a onclick="filterByCategory('WOMEN')" class="nav-link">Women</a>
+    <a onclick="filterByCategory('MEN')" class="nav-link">Men</a>
+    <a onclick="filterByCategory('SNEAKERS')" class="nav-link">Sneakers</a>
+  </div>
+  <div class="nav-icons">
+    <button class="icon-btn" onclick="window.location.href='wishlist.html'">❤️</button>
+    <button class="icon-btn" onclick="window.location.href='cart.html'">
+      🛒 <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <div class="avatar" id="avatarDisplay" onclick="window.location.href='dashboard.html'">👤</div>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-content">
+    <h3>LIMITED EDITION</h3>
+    <h1>50% OFF</h1>
+    <p>Discover quality fashion that reflects your style and reflects your personality.</p>
+    <a href="#" class="hero-btn">EXCLUSIVE OFFER →</a>
+  </div>
+  <div class="hero-badge">
+    🔥 Trending Now
+  </div>
+</section>
+
+<!-- CATEGORIES HORIZONTAL SCROLL -->
+<section class="section">
+  <div class="section-header">
+    <h2>BROWSE ACCESSORIES</h2>
+    <a href="#" class="section-link" onclick="resetAllFilters(); return false;">Explore Popular Categories →</a>
+  </div>
+  
+  <div class="categories-wrapper">
+    <button class="scroll-btn" id="scrollLeftBtn" aria-label="Scroll left">◀</button>
+    <div class="categories-scroll" id="categoriesScroll">
+      <div class="categories-grid" id="categoriesGrid"></div>
+    </div>
+    <button class="scroll-btn" id="scrollRightBtn" aria-label="Scroll right">▶</button>
+  </div>
+</section>
+
+<!-- PRODUCT DISPLAY SECTION -->
+<section class="section">
+  <div class="section-header">
+    <h2 id="sectionTitle">All Products</h2>
+    <div id="filterInfo"></div>
+  </div>
+
+  <!-- FILTER HARGA MINIMALIS -->
+  <div class="filter-wrapper">
+    <div class="filter-toggle" id="filterToggle" onclick="toggleFilterPanel()">
+      <span class="filter-icon">🔽</span>
+      <span class="filter-text">Filter Harga</span>
+      <span class="arrow">▼</span>
+      <span id="priceFilterBadge" class="filter-badge" style="display:none;">Aktif</span>
+    </div>
+    
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-row">
+        <div class="filter-price-group">
+          <span>Min</span>
+          <input type="text" id="minPriceInput" placeholder="0" value="0">
+        </div>
+        <span class="filter-separator">—</span>
+        <div class="filter-price-group">
+          <span>Max</span>
+          <input type="text" id="maxPriceInput" placeholder="20jt" value="20.000.000">
+        </div>
+        <button class="filter-apply" onclick="applyPriceFilter()">Terapkan</button>
+        <button class="filter-reset" onclick="resetPriceFilter()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="products-grid" id="productsGrid"></div>
+  <div class="pagination" id="paginationContainer"></div>
+</section>
+
+<!-- BANNER SAMSUNG -->
+<section class="banner">
+  <div>
+    <h3>SAMSUNG Galaxy S24 FE</h3>
+    <p>FOR NEW COMPAREE | EXCLUSIVE OFFER</p>
+  </div>
+  <a href="#" class="banner-btn">Explore now →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>Klikva.</h4>
+      <p style="color:#6B7280; font-size:0.8rem;">Platform marketplace produk lokal Indonesia premium untuk gaya hidup modern.</p>
+    </div>
+    <div class="footer-col">
+      <h4>SHOP</h4>
+      <a href="#">All Products</a>
+      <a href="#">New Arrivals</a>
+      <a href="#">Best Sellers</a>
+      <a href="#">Sale</a>
+    </div>
+    <div class="footer-col">
+      <h4>SUPPORT</h4>
+      <a href="#">FAQ</a>
+      <a href="#">Shipping Info</a>
+      <a href="#">Returns</a>
+      <a href="#">Contact Us</a>
+    </div>
+    <div class="footer-col">
+      <h4>FOLLOW US</h4>
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">Twitter</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 Klikva. Semua hak dilindungi. Dibuat dengan bangga di Indonesia.
+  </div>
+</footer>
+
+<!-- Toast message -->
+<div class="toast-msg" id="toastMsg"></div>
+
+<!-- ========== LIVE CHAT WIDGET ========== -->
+<div class="chat-widget">
+  <div class="chat-toggle" id="chatToggle">
+    💬
+    <span class="chat-unread" id="chatUnread" style="display:none;">0</span>
+  </div>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <span>💬 Customer Service</span>
+      <span class="chat-close" id="chatClose">✕</span>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-empty">👋 Halo! Ada yang bisa kami bantu?</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Tulis pesan...">
+      <button class="chat-send" id="chatSend">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======================== CACHE PRODUK ========================
+  const CACHE_PRODUCTS_KEY = 'klikva_products_cache';
+  const CACHE_TIME_KEY = 'klikva_products_cache_time';
+  const CACHE_DURATION = 10 * 60 * 1000;
+
+  const DEFAULT_PRODUCTS = [
+    { id: 1, name: "Regular Boot Lunch Shirt - Sage Green", category: "CLOTHING", price: 795000, oldPrice: 1200000, discount: "34%", rating: 4.5, reviews: 1100, image: "👔", isNew: true, gender: "MEN", sale: true },
+    { id: 5, name: "Premium Cotton Hoodie - Oversized", category: "CLOTHING", price: 299000, oldPrice: 499000, discount: "40%", rating: 4.7, reviews: 890, image: "🧥", isNew: false, gender: "UNISEX", sale: true },
+    { id: 10, name: "Denim Jacket - Washed Blue", category: "CLOTHING", price: 379000, oldPrice: 599000, discount: "37%", rating: 4.8, reviews: 780, image: "🧥", isNew: false, gender: "MEN", sale: true },
+    { id: 13, name: "Plain White T-Shirt - 3 Pack", category: "CLOTHING", price: 149000, oldPrice: 249000, discount: "40%", rating: 4.6, reviews: 3200, image: "👕", isNew: true, gender: "MEN", sale: false },
+    { id: 14, name: "Slim Fit Chino Pants", category: "CLOTHING", price: 289000, oldPrice: 459000, discount: "37%", rating: 4.5, reviews: 560, image: "👖", isNew: false, gender: "MEN", sale: true },
+    { id: 7, name: "Floral Summer Dress", category: "CLOTHING", price: 189000, oldPrice: 350000, discount: "46%", rating: 4.6, reviews: 2340, image: "👗", isNew: true, gender: "WOMEN", sale: true },
+    { id: 11, name: "High-Waist Trousers", category: "CLOTHING", price: 249000, oldPrice: 429000, discount: "42%", rating: 4.4, reviews: 450, image: "👖", isNew: false, gender: "WOMEN", sale: true },
+    { id: 15, name: "Cashmere Sweater - Beige", category: "CLOTHING", price: 459000, oldPrice: 699000, discount: "34%", rating: 4.8, reviews: 234, image: "🧥", isNew: true, gender: "WOMEN", sale: false },
+    { id: 16, name: "Silk Blouse - Cream", category: "CLOTHING", price: 329000, oldPrice: 549000, discount: "40%", rating: 4.7, reviews: 890, image: "👚", isNew: false, gender: "WOMEN", sale: true },
+    { id: 8, name: "Minimalist Tote Bag", category: "ACCESSORIES", price: 159000, oldPrice: 299000, discount: "47%", rating: 4.5, reviews: 1200, image: "👜", isNew: false, gender: "WOMEN", sale: true },
+    { id: 17, name: "Leather Wallet - Premium", category: "ACCESSORIES", price: 189000, oldPrice: 359000, discount: "47%", rating: 4.7, reviews: 670, image: "👛", isNew: true, gender: "UNISEX", sale: false },
+    { id: 18, name: "Sunglasses Aviator", category: "ACCESSORIES", price: 249000, oldPrice: 499000, discount: "50%", rating: 4.6, reviews: 450, image: "🕶️", isNew: true, gender: "UNISEX", sale: true },
+    { id: 2, name: "Portahub & Bluetooth Headphone", category: "ELECTRONICS", price: 205900, oldPrice: 350000, discount: "41%", rating: 4.8, reviews: 1200, image: "🎧", isNew: true, gender: "UNISEX", sale: true },
+    { id: 4, name: "MacBook Pro 15-inch - M3 Chip", category: "COMPUTERS", price: 969990, oldPrice: 1599000, discount: "39%", rating: 4.9, reviews: 1200, image: "💻", isNew: true, gender: "UNISEX", sale: false },
+    { id: 9, name: "Smart Watch Series 9", category: "ELECTRONICS", price: 899000, oldPrice: 1499000, discount: "40%", rating: 4.7, reviews: 3400, image: "⌚", isNew: false, gender: "UNISEX", sale: true },
+    { id: 12, name: "Wireless Earbuds Pro", category: "ELECTRONICS", price: 299000, oldPrice: 599000, discount: "50%", rating: 4.9, reviews: 2100, image: "🎧", isNew: false, gender: "UNISEX", sale: true },
+    { id: 3, name: "M.A. Connel Silky Mother Lipstick", category: "COSMETICS", price: 360990, oldPrice: 450000, discount: "20%", rating: 4.6, reviews: 1100, image: "💄", isNew: true, gender: "WOMEN", sale: false },
+    { id: 19, name: "Foundation Matte Finish", category: "COSMETICS", price: 189000, oldPrice: 329000, discount: "43%", rating: 4.5, reviews: 890, image: "✨", isNew: false, gender: "WOMEN", sale: true },
+    { id: 6, name: "Leather Sneakers - Limited Edition", category: "SNEAKERS", price: 450000, oldPrice: 750000, discount: "40%", rating: 4.8, reviews: 560, image: "👟", isNew: false, gender: "MEN", sale: true },
+    { id: 20, name: "Running Shoes - Ultra Boost", category: "SNEAKERS", price: 899000, oldPrice: 1299000, discount: "31%", rating: 4.9, reviews: 2340, image: "👟", isNew: true, gender: "UNISEX", sale: true },
+    { id: 21, name: "iPhone 15 Pro Max", category: "PHONE", price: 18999000, oldPrice: 22999000, discount: "17%", rating: 4.9, reviews: 5600, image: "📱", isNew: true, gender: "UNISEX", sale: false }
+  ];
+
+  function loadProductsWithCache() {
+    const cached = localStorage.getItem(CACHE_PRODUCTS_KEY);
+    const cacheTime = localStorage.getItem(CACHE_TIME_KEY);
+    if (cached && cacheTime && (Date.now() - parseInt(cacheTime)) < CACHE_DURATION) {
+      return JSON.parse(cached);
+    }
+    localStorage.setItem(CACHE_PRODUCTS_KEY, JSON.stringify(DEFAULT_PRODUCTS));
+    localStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
+    return DEFAULT_PRODUCTS;
+  }
+
+  let products = loadProductsWithCache();
+
+  const categories = [
+    { name: "CLOTHING", icon: "👕", filter: "CLOTHING" },
+    { name: "ACCESSORIES", icon: "👜", filter: "ACCESSORIES" },
+    { name: "PHONE", icon: "📱", filter: "PHONE" },
+    { name: "COMPUTERS", icon: "💻", filter: "COMPUTERS" },
+    { name: "COSMETICS", icon: "💄", filter: "COSMETICS" },
+    { name: "ELECTRONICS", icon: "🎧", filter: "ELECTRONICS" },
+    { name: "SNEAKERS", icon: "👟", filter: "SNEAKERS" },
+    { name: "ALL", icon: "🎯", filter: "ALL" }
+  ];
+
+  let currentFilter = "ALL";
+  let priceFilterMin = 0;
+  let priceFilterMax = 20000000;
+  let isPriceFilterActive = false;
+  let currentPage = 1;
+  const productsPerPage = 12;
+
+  function showToast(msg) {
+    const toast = document.getElementById('toastMsg');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  function setupScroll() {
+    const scrollContainer = document.getElementById('categoriesScroll');
+    const leftBtn = document.getElementById('scrollLeftBtn');
+    const rightBtn = document.getElementById('scrollRightBtn');
+    if (leftBtn && rightBtn && scrollContainer) {
+      leftBtn.addEventListener('click', () => scrollContainer.scrollBy({ left: -200, behavior: 'smooth' }));
+      rightBtn.addEventListener('click', () => scrollContainer.scrollBy({ left: 200, behavior: 'smooth' }));
+    }
+  }
+
+  function renderCategories() {
+    const container = document.getElementById('categoriesGrid');
+    if (!container) return;
+    container.innerHTML = categories.map(cat => `
+      <div class="category-card" onclick="filterByCategory('${cat.filter}', '${cat.name}')">
+        <div class="category-icon">${cat.icon}</div>
+        <div class="category-name">${cat.name}</div>
+      </div>
+    `).join('');
+    setupScroll();
+  }
+
+  // ======================== FILTER FUNCTIONS ========================
+  function toggleFilterPanel() {
+    const panel = document.getElementById('filterPanel');
+    const toggle = document.getElementById('filterToggle');
+    panel.classList.toggle('show');
+    toggle.classList.toggle('open');
+  }
+
+  function formatNumber(num) {
+    return num.toLocaleString('id-ID');
+  }
+
+  function parseNumber(str) {
+    return parseInt(str.replace(/\./g, '').replace(/[^0-9]/g, '')) || 0;
+  }
+
+  function updatePriceFilterBadge() {
+    const badge = document.getElementById('priceFilterBadge');
+    if (isPriceFilterActive) {
+      badge.style.display = 'inline-block';
+      badge.textContent = `Rp ${formatNumber(priceFilterMin)} - ${formatNumber(priceFilterMax)}`;
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  function applyPriceFilter() {
+    const minInput = document.getElementById('minPriceInput');
+    const maxInput = document.getElementById('maxPriceInput');
+    
+    let minVal = parseNumber(minInput.value);
+    let maxVal = parseNumber(maxInput.value);
+    
+    if (isNaN(minVal)) minVal = 0;
+    if (isNaN(maxVal)) maxVal = 20000000;
+    if (minVal < 0) minVal = 0;
+    if (maxVal > 20000000) maxVal = 20000000;
+    if (minVal > maxVal) {
+      const temp = minVal;
+      minVal = maxVal;
+      maxVal = temp;
+    }
+    
+    priceFilterMin = minVal;
+    priceFilterMax = maxVal;
+    isPriceFilterActive = true;
+    
+    minInput.value = formatNumber(priceFilterMin);
+    maxInput.value = formatNumber(priceFilterMax);
+    
+    currentPage = 1;
+    updatePriceFilterBadge();
+    showToast(`🔍 Filter harga: Rp ${formatNumber(priceFilterMin)} - ${formatNumber(priceFilterMax)}`);
+    renderProductsWithFilters();
+  }
+
+  function resetPriceFilter() {
+    const minInput = document.getElementById('minPriceInput');
+    const maxInput = document.getElementById('maxPriceInput');
+    
+    minInput.value = '0';
+    maxInput.value = '20.000.000';
+    
+    priceFilterMin = 0;
+    priceFilterMax = 20000000;
+    isPriceFilterActive = false;
+    
+    currentPage = 1;
+    updatePriceFilterBadge();
+    showToast('🔄 Filter harga direset');
+    renderProductsWithFilters();
+  }
+
+  function getFilteredProducts() {
+    let filtered = products;
+    
+    if (currentFilter === "NEW") {
+      filtered = filtered.filter(p => p.isNew === true);
+    } else if (currentFilter === "SALE") {
+      filtered = filtered.filter(p => p.sale === true);
+    } else if (currentFilter === "WOMEN") {
+      filtered = filtered.filter(p => p.gender === "WOMEN" || p.gender === "UNISEX");
+    } else if (currentFilter === "MEN") {
+      filtered = filtered.filter(p => p.gender === "MEN" || p.gender === "UNISEX");
+    } else if (currentFilter !== "ALL") {
+      filtered = filtered.filter(p => p.category === currentFilter);
+    }
+    
+    if (isPriceFilterActive) {
+      filtered = filtered.filter(p => p.price >= priceFilterMin && p.price <= priceFilterMax);
+    }
+    
+    return filtered;
+  }
+
+  function renderPagination(totalProducts) {
+    const totalPages = Math.ceil(totalProducts / productsPerPage);
+    const paginationContainer = document.getElementById('paginationContainer');
+    if (!paginationContainer) return;
+    
+    if (totalPages <= 1) {
+      paginationContainer.innerHTML = '';
+      return;
+    }
+    
+    let buttons = '';
+    buttons += `<button class="page-btn ${currentPage === 1 ? 'disabled' : ''}" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>◀ Prev</button>`;
+    for (let i = 1; i <= totalPages; i++) {
+      if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+        buttons += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+      } else if (i === currentPage - 2 || i === currentPage + 2) {
+        buttons += `<span class="page-btn disabled">...</span>`;
+      }
+    }
+    buttons += `<button class="page-btn ${currentPage === totalPages ? 'disabled' : ''}" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next ▶</button>`;
+    paginationContainer.innerHTML = buttons;
+  }
+
+  function changePage(page) {
+    currentPage = page;
+    renderProductsWithFilters();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function filterByCategory(filter, categoryName) {
+    currentFilter = filter;
+    currentPage = 1;
+    
+    const sectionTitle = document.getElementById('sectionTitle');
+    const filterInfo = document.getElementById('filterInfo');
+    
+    if (filter === "ALL") {
+      sectionTitle.innerHTML = "All Products";
+      filterInfo.innerHTML = "";
+    } else if (filter === "NEW") {
+      sectionTitle.innerHTML = "✨ New Arrivals";
+      filterInfo.innerHTML = `<span class="active-filter">New Arrivals <span class="reset-filter" onclick="resetFilter()">✕</span></span>`;
+    } else if (filter === "SALE") {
+      sectionTitle.innerHTML = "🔥 Hot Sale!";
+      filterInfo.innerHTML = `<span class="active-filter">Sale Items <span class="reset-filter" onclick="resetFilter()">✕</span></span>`;
+    } else if (filter === "WOMEN") {
+      sectionTitle.innerHTML = "👗 Women's Collection";
+      filterInfo.innerHTML = `<span class="active-filter">Women <span class="reset-filter" onclick="resetFilter()">✕</span></span>`;
+    } else if (filter === "MEN") {
+      sectionTitle.innerHTML = "👔 Men's Collection";
+      filterInfo.innerHTML = `<span class="active-filter">Men <span class="reset-filter" onclick="resetFilter()">✕</span></span>`;
+    } else {
+      sectionTitle.innerHTML = `${categoryName || filter}`;
+      filterInfo.innerHTML = `<span class="active-filter">${categoryName || filter} <span class="reset-filter" onclick="resetFilter()">✕</span></span>`;
+    }
+    
+    renderProductsWithFilters();
+  }
+
+  function resetFilter() {
+    currentFilter = "ALL";
+    document.getElementById('sectionTitle').innerHTML = "All Products";
+    document.getElementById('filterInfo').innerHTML = "";
+    renderProductsWithFilters();
+  }
+
+  function resetAllFilters() {
+    resetFilter();
+    resetPriceFilter();
+  }
+
+  function renderProductsWithFilters() {
+    const filteredProducts = getFilteredProducts();
+    renderProducts(filteredProducts);
+  }
+
+  function renderProducts(productsToRender) {
+    const container = document.getElementById('productsGrid');
+    if (!container) return;
+    
+    if (productsToRender.length === 0) {
+      container.innerHTML = `
+        <div class="empty-products">
+          <div class="empty-products-icon">🔍</div>
+          <h4>Tidak ada produk ditemukan</h4>
+          <p>Tidak ada produk dengan harga Rp ${formatNumber(priceFilterMin)} - ${formatNumber(priceFilterMax)}</p>
+          <button onclick="resetAllFilters()">Reset Filter</button>
+        </div>
+      `;
+      renderPagination(0);
+      return;
+    }
+    
+    const startIndex = (currentPage - 1) * productsPerPage;
+    const endIndex = startIndex + productsPerPage;
+    const paginatedProducts = productsToRender.slice(startIndex, endIndex);
+    
+    container.innerHTML = paginatedProducts.map(product => `
+      <div class="product-card" onclick="viewProduct(${product.id})">
+        <div class="product-image">${product.image}</div>
+        <div class="product-info">
+          <div class="product-category">${product.category}</div>
+          <div class="product-title">${product.name.length > 35 ? product.name.substring(0, 35) + '...' : product.name}</div>
+          <div class="rating">
+            <div class="stars">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5-Math.floor(product.rating))}</div>
+            <div class="reviews">(${product.reviews})</div>
+          </div>
+          <div class="price">
+            <span class="current-price">Rp ${product.price.toLocaleString('id-ID')}</span>
+            <span class="old-price">Rp ${product.oldPrice.toLocaleString('id-ID')}</span>
+            <span class="discount">${product.discount}</span>
+          </div>
+          <button class="add-to-cart" onclick="event.stopPropagation(); addToCart(${product.id})">🛒 Add to Cart</button>
+          <button class="wishlist-btn" id="wishlist_${product.id}" onclick="event.stopPropagation(); toggleWishlist(${product.id})">❤️ Wishlist</button>
+        </div>
+      </div>
+    `).join('');
+    
+    renderPagination(productsToRender.length);
+  }
+
+  // ======================== CART FUNCTIONS ========================
+  function getCart() {
+    return JSON.parse(localStorage.getItem('klikva_cart') || '[]');
+  }
+
+  function saveCart(cart) {
+    localStorage.setItem('klikva_cart', JSON.stringify(cart));
+    updateCartCount();
+  }
+
+  function updateCartCount() {
+    const cart = getCart();
+    const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartCountElem = document.getElementById('cartCount');
+    if (cartCountElem) cartCountElem.innerText = total;
+  }
+
+  function addToCart(productId) {
+    const user = localStorage.getItem('klikva_user');
+    if (!user) {
+      if (confirm('Anda harus login terlebih dahulu untuk menambahkan produk ke keranjang. Buka halaman login?')) {
+        window.location.href = 'registerd.html';
+      }
+      return;
+    }
+    
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    const cart = getCart();
+    const existing = cart.find(item => item.id === productId);
+    
+    if (existing) {
+      existing.quantity++;
+    } else {
+      cart.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        quantity: 1
+      });
+    }
+    
+    saveCart(cart);
+    
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = '✓ Added!';
+    btn.style.background = '#10B981';
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = '#111';
+    }, 1500);
+  }
+
+  // ======================== WISHLIST FUNCTIONS ========================
+  function toggleWishlist(productId) {
+    const user = localStorage.getItem('klikva_user');
+    if (!user) {
+      if (confirm('Login dulu untuk menyimpan wishlist?')) {
+        window.location.href = 'registerd.html';
+      }
+      return;
+    }
+    
+    const userData = JSON.parse(user);
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    const WISHLIST_STORAGE_KEY = 'klikva_wishlist_data';
+    const allWishlist = JSON.parse(localStorage.getItem(WISHLIST_STORAGE_KEY) || '[]');
+    const exists = allWishlist.find(w => w.customerEmail === userData.email && w.productId === productId);
+    
+    if (exists) {
+      const newWishlist = allWishlist.filter(w => w.wishlistId !== exists.wishlistId);
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(newWishlist));
+      showToast('❤️ Dihapus dari wishlist');
+      document.getElementById(`wishlist_${productId}`)?.classList.remove('active');
+    } else {
+      const newItem = {
+        wishlistId: `WL-${Date.now()}-${Math.random()}`,
+        customerEmail: userData.email,
+        customerName: userData.namaLengkap,
+        productId: product.id,
+        productName: product.name,
+        productPrice: product.price,
+        productImage: product.image,
+        addedAt: new Date().toLocaleString('id-ID')
+      };
+      allWishlist.push(newItem);
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(allWishlist));
+      showToast('✅ Disimpan ke wishlist!');
+      document.getElementById(`wishlist_${productId}`)?.classList.add('active');
+    }
+  }
+
+  function viewProduct(id) {
+    window.location.href = `product.html?id=${id}`;
+  }
+
+  // ======================== LIVE CHAT CUSTOMER ========================
+  const CHAT_STORAGE_KEY = 'klikva_chat_messages';
+  const CHAT_SESSIONS_KEY = 'klikva_chat_sessions';
+  
+  function getCustomerInfo() {
+    const user = localStorage.getItem('klikva_user');
+    if (user) {
+      const userData = JSON.parse(user);
+      return { email: userData.email, name: userData.namaLengkap };
+    }
+    return { email: 'guest-' + Date.now() + '@guest.com', name: 'Guest' };
+  }
+  
+  function getChatMessages(sessionId) {
+    const allMessages = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || '[]');
+    return allMessages.filter(m => m.sessionId === sessionId);
+  }
+  
+  function saveChatMessage(sessionId, sender, message) {
+    const allMessages = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || '[]');
+    const newMessage = {
+      id: Date.now() + '-' + Math.random(),
+      sessionId: sessionId,
+      sender: sender,
+      message: message,
+      timestamp: new Date().toLocaleString('id-ID'),
+      isRead: false
+    };
+    allMessages.push(newMessage);
+    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(allMessages));
+    
+    const sessions = JSON.parse(localStorage.getItem(CHAT_SESSIONS_KEY) || '[]');
+    const session = sessions.find(s => s.sessionId === sessionId);
+    if (session) {
+      session.lastActive = new Date().toISOString();
+      session.unreadCount = (session.unreadCount || 0) + 1;
+      localStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(sessions));
+    }
+    
+    localStorage.setItem(CHAT_STORAGE_KEY + '_trigger', Date.now().toString());
+  }
+  
+  function getOrCreateSession() {
+    const customer = getCustomerInfo();
+    let sessions = JSON.parse(localStorage.getItem(CHAT_SESSIONS_KEY) || '[]');
+    let session = sessions.find(s => s.customerEmail === customer.email);
+    
+    if (!session) {
+      session = {
+        sessionId: 'chat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 8),
+        customerEmail: customer.email,
+        customerName: customer.name,
+        lastActive: new Date().toISOString(),
+        isActive: true,
+        unreadCount: 0,
+        createdAt: new Date().toLocaleString('id-ID')
+      };
+      sessions.push(session);
+      localStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(sessions));
+    }
+    return session;
+  }
+  
+  function loadChatMessages() {
+    const session = getOrCreateSession();
+    const messages = getChatMessages(session.sessionId);
+    const container = document.getElementById('chatMessages');
+    const unreadBadge = document.getElementById('chatUnread');
+    
+    if (container) {
+      if (messages.length === 0) {
+        container.innerHTML = '<div class="chat-empty">👋 Halo! Ada yang bisa kami bantu?</div>';
+      } else {
+        container.innerHTML = messages.map(m => `
+          <div class="chat-message ${m.sender}">
+            <div class="chat-bubble">
+              ${escapeHtmlChat(m.message)}
+              <div class="chat-time">${m.timestamp}</div>
+            </div>
+          </div>
+        `).join('');
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+    
+    // Update unread badge (pesan dari admin yang belum dibaca)
+    const adminUnread = messages.filter(m => m.sender === 'admin' && !m.isRead).length;
+    if (unreadBadge) {
+      if (adminUnread > 0) {
+        unreadBadge.style.display = 'flex';
+        unreadBadge.textContent = adminUnread > 9 ? '9+' : adminUnread;
+      } else {
+        unreadBadge.style.display = 'none';
+      }
+    }
+    
+    // Mark messages as read
+    const allMessages = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || '[]');
+    let updated = false;
+    const newMessages = allMessages.map(m => {
+      if (m.sessionId === session.sessionId && m.sender === 'admin' && !m.isRead) {
+        updated = true;
+        return { ...m, isRead: true };
+      }
+      return m;
+    });
+    if (updated) {
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(newMessages));
+    }
+  }
+  
+  function sendCustomerMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+    
+    const session = getOrCreateSession();
+    saveChatMessage(session.sessionId, 'customer', message);
+    input.value = '';
+    loadChatMessages();
+  }
+  
+  function escapeHtmlChat(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  
+  function setupChatWidget() {
+    const toggle = document.getElementById('chatToggle');
+    const panel = document.getElementById('chatPanel');
+    const close = document.getElementById('chatClose');
+    const sendBtn = document.getElementById('chatSend');
+    const input = document.getElementById('chatInput');
+    
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const isShow = panel.classList.toggle('show');
+        if (isShow) loadChatMessages();
+      });
+    }
+    if (close) close.addEventListener('click', () => panel.classList.remove('show'));
+    if (sendBtn) sendBtn.addEventListener('click', sendCustomerMessage);
+    if (input) input.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendCustomerMessage(); });
+    
+    setInterval(() => {
+      if (panel.classList.contains('show')) loadChatMessages();
+    }, 3000);
+  }
+  
+  function setupPriceInputs() {
+    const minInput = document.getElementById('minPriceInput');
+    const maxInput = document.getElementById('maxPriceInput');
+    
+    const formatOnBlur = (input) => {
+      input.addEventListener('blur', function() {
+        let val = parseNumber(this.value);
+        if (isNaN(val)) val = 0;
+        this.value = formatNumber(val);
+      });
+      input.addEventListener('focus', function() {
+        let val = parseNumber(this.value);
+        this.value = val.toString();
+      });
+    };
+    
+    formatOnBlur(minInput);
+    formatOnBlur(maxInput);
+  }
+
+  // Cek login status untuk avatar
+  const user = localStorage.getItem('klikva_user');
+  if (user) {
+    const userData = JSON.parse(user);
+    const initial = (userData.namaLengkap || 'M').charAt(0).toUpperCase();
+    const avatarElem = document.getElementById('avatarDisplay');
+    if (avatarElem) avatarElem.innerHTML = initial;
+  }
+
+  // Initialize
+  renderCategories();
+  setupPriceInputs();
+  renderProductsWithFilters();
+  updateCartCount();
+  setupChatWidget();
+</script>
+</body>
+</html>

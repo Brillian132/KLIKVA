@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keranjang Belanja — Klikva Fashion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #F7F5EF;
+      font-family: 'Inter', sans-serif;
+      color: #111111;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #EAEAEA;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #111;
+      text-decoration: none;
+    }
+    .logo span { font-weight: 400; color: #6B7280; }
+    .nav-icons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: #111;
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 50%;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #111;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Cart Container */
+    .cart-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .cart-header {
+      margin-bottom: 2rem;
+    }
+    .cart-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+    }
+    .cart-header p {
+      color: #6B7280;
+      margin-top: 0.5rem;
+    }
+
+    /* Cart Grid */
+    .cart-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 2rem;
+    }
+
+    /* Cart Items */
+    .cart-items {
+      background: white;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      border: 1px solid #EAEAEA;
+    }
+    .cart-item {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: 1rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid #EAEAEA;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    .cart-item:last-child { border-bottom: none; }
+
+    /* ── STOK HABIS: redup seluruh baris ── */
+    .cart-item.out-of-stock {
+      background: #FFF5F5;
+    }
+
+    .cart-item-image {
+      width: 80px;
+      height: 80px;
+      background: #F7F5EF;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      position: relative;
+    }
+
+    /* ── Badge STOK HABIS di atas gambar ── */
+    .stock-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #DC2626;
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.4rem;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stock-badge.low {
+      background: #D97706;
+    }
+
+    .cart-item-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .cart-item-category {
+      font-size: 0.7rem;
+      color: #6B7280;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .cart-item-price {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    /* ── Pesan stok di bawah harga ── */
+    .stock-warning-text {
+      font-size: 0.75rem;
+      margin-top: 0.35rem;
+      font-weight: 600;
+    }
+    .stock-warning-text.out   { color: #DC2626; }
+    .stock-warning-text.low   { color: #D97706; }
+    .stock-warning-text.ok    { color: #059669; }
+
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .quantity-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #EAEAEA;
+      background: white;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    .quantity-btn:hover:not(:disabled) {
+      background: #111;
+      color: white;
+      border-color: #111;
+    }
+    .quantity-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .item-quantity {
+      font-weight: 600;
+      min-width: 30px;
+      text-align: center;
+    }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #DC2626;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.5rem;
+      transition: all 0.2s;
+    }
+    .remove-btn:hover { background: #FEE2E2; }
+
+    /* ── Alert banner stok habis di atas summary ── */
+    .stock-alert-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 0.875rem;
+      padding: 0.875rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.8rem;
+      color: #991B1B;
+      line-height: 1.5;
+    }
+    .stock-alert-banner .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .stock-alert-banner strong { display: block; font-weight: 700; margin-bottom: 0.2rem; }
+
+    /* ── Alert banner stok rendah (kuning) ── */
+    .stock-low-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 0.875rem;
+      padding: 0.875rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.8rem;
+      color: #92400E;
+      line-height: 1.5;
+    }
+    .stock-low-banner .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .stock-low-banner strong { display: block; font-weight: 700; margin-bottom: 0.2rem; }
+
+    /* Cart Summary */
+    .cart-summary {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid #EAEAEA;
+      position: sticky;
+      top: 100px;
+    }
+    .cart-summary h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+    .summary-row.total {
+      font-weight: 800;
+      font-size: 1.1rem;
+      border-top: 1px solid #EAEAEA;
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+
+    /* ── Checkout button ── */
+    .checkout-btn {
+      width: 100%;
+      background: #111;
+      color: white;
+      border: none;
+      padding: 1rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 1rem;
+    }
+    .checkout-btn:hover:not(:disabled) {
+      opacity: 0.85;
+      transform: scale(1.02);
+    }
+    .checkout-btn:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+      transform: none;
+      opacity: 1;
+    }
+
+    /* ── Tooltip di bawah tombol saat disabled ── */
+    .checkout-hint {
+      font-size: 0.75rem;
+      color: #DC2626;
+      text-align: center;
+      margin-top: 0.5rem;
+      font-weight: 500;
+      min-height: 1.1rem;
+    }
+
+    .continue-shop {
+      display: block;
+      text-align: center;
+      margin-top: 0.75rem;
+      color: #6B7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    /* Empty Cart */
+    .empty-cart {
+      text-align: center;
+      padding: 4rem;
+      background: white;
+      border-radius: 1.5rem;
+    }
+    .empty-cart .icon { font-size: 4rem; margin-bottom: 1rem; }
+    .empty-cart h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .empty-cart p { color: #6B7280; margin-bottom: 1.5rem; }
+    .shop-now-btn {
+      background: #111;
+      color: white;
+      padding: 0.75rem 2rem;
+      border-radius: 2rem;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    /* Footer */
+    footer {
+      background: white;
+      padding: 3rem 2rem 2rem;
+      border-top: 1px solid #EAEAEA;
+      margin-top: 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .footer-col h4 { margin-bottom: 1rem; font-size: 0.875rem; }
+    .footer-col a {
+      display: block;
+      color: #6B7280;
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      margin-top: 2rem;
+      border-top: 1px solid #EAEAEA;
+      color: #6B7280;
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 900px) {
+      .cart-grid { grid-template-columns: 1fr; }
+      .cart-item { grid-template-columns: 1fr; text-align: center; gap: 1rem; }
+      .cart-item-actions { justify-content: center; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .cart-container { padding: 1rem; }
+      .navbar { flex-direction: column; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="logo">Klikva<span>.</span></a>
+  <div class="nav-icons">
+    <button class="icon-btn" onclick="window.location.href='shop.html'">🛍️</button>
+    <button class="icon-btn" onclick="window.location.href='cart.html'">
+      🛒 <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <div class="avatar" id="avatarDisplay" onclick="window.location.href='dashboard.html'">👤</div>
+  </div>
+</nav>
+
+<!-- CART CONTAINER -->
+<div class="cart-container" id="cartContainer">
+  <!-- JS akan render di sini -->
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>Klikva.</h4>
+      <p style="color:#6B7280; font-size:0.8rem;">Platform marketplace produk lokal Indonesia premium untuk gaya hidup modern.</p>
+    </div>
+    <div class="footer-col">
+      <h4>SHOP</h4>
+      <a href="shop.html">All Products</a>
+      <a href="#">New Arrivals</a>
+      <a href="#">Best Sellers</a>
+      <a href="#">Sale</a>
+    </div>
+    <div class="footer-col">
+      <h4>SUPPORT</h4>
+      <a href="#">FAQ</a>
+      <a href="#">Shipping Info</a>
+      <a href="#">Returns</a>
+      <a href="#">Contact Us</a>
+    </div>
+    <div class="footer-col">
+      <h4>FOLLOW US</h4>
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">Twitter</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 Klikva. Semua hak dilindungi. Dibuat dengan bangga di Indonesia.
+  </div>
+</footer>
+
+<script>
+  // ======================== DATA PRODUK ========================
+  // Stok ditambahkan: null = tidak terbatas, 0 = habis, angka = jumlah stok tersedia
+  const products = [
+    { id: 1,  name: "Regular Boot Lunch Shirt - Sage Green",  category: "CLOTHING",    price: 795000,   oldPrice: 1200000, discount: "34%", rating: 4.5, reviews: 1100, image: "👔", isNew: true,  gender: "MEN",    sale: true,  stock: 8  },
+    { id: 5,  name: "Premium Cotton Hoodie - Oversized",       category: "CLOTHING",    price: 299000,   oldPrice: 499000,  discount: "40%", rating: 4.7, reviews: 890,  image: "🧥", isNew: false, gender: "UNISEX", sale: true,  stock: 0  },
+    { id: 10, name: "Denim Jacket - Washed Blue",              category: "CLOTHING",    price: 379000,   oldPrice: 599000,  discount: "37%", rating: 4.8, reviews: 780,  image: "🧥", isNew: false, gender: "MEN",    sale: true,  stock: 3  },
+    { id: 13, name: "Plain White T-Shirt - 3 Pack",            category: "CLOTHING",    price: 149000,   oldPrice: 249000,  discount: "40%", rating: 4.6, reviews: 3200, image: "👕", isNew: true,  gender: "MEN",    sale: false, stock: 50 },
+    { id: 14, name: "Slim Fit Chino Pants",                    category: "CLOTHING",    price: 289000,   oldPrice: 459000,  discount: "37%", rating: 4.5, reviews: 560,  image: "👖", isNew: false, gender: "MEN",    sale: true,  stock: 0  },
+    { id: 7,  name: "Floral Summer Dress",                     category: "CLOTHING",    price: 189000,   oldPrice: 350000,  discount: "46%", rating: 4.6, reviews: 2340, image: "👗", isNew: true,  gender: "WOMEN",  sale: true,  stock: 12 },
+    { id: 11, name: "High-Waist Trousers",                     category: "CLOTHING",    price: 249000,   oldPrice: 429000,  discount: "42%", rating: 4.4, reviews: 450,  image: "👖", isNew: false, gender: "WOMEN",  sale: true,  stock: 2  },
+    { id: 15, name: "Cashmere Sweater - Beige",                category: "CLOTHING",    price: 459000,   oldPrice: 699000,  discount: "34%", rating: 4.8, reviews: 234,  image: "🧥", isNew: true,  gender: "WOMEN",  sale: false, stock: 7  },
+    { id: 16, name: "Silk Blouse - Cream",                     category: "CLOTHING",    price: 329000,   oldPrice: 549000,  discount: "40%", rating: 4.7, reviews: 890,  image: "👚", isNew: false, gender: "WOMEN",  sale: true,  stock: 15 },
+    { id: 8,  name: "Minimalist Tote Bag",                     category: "ACCESSORIES", price: 159000,   oldPrice: 299000,  discount: "47%", rating: 4.5, reviews: 1200, image: "👜", isNew: false, gender: "WOMEN",  sale: true,  stock: 20 },
+    { id: 17, name: "Leather Wallet - Premium",                category: "ACCESSORIES", price: 189000,   oldPrice: 359000,  discount: "47%", rating: 4.7, reviews: 670,  image: "👛", isNew: true,  gender: "UNISEX", sale: false, stock: 9  },
+    { id: 18, name: "Sunglasses Aviator",                      category: "ACCESSORIES", price: 249000,   oldPrice: 499000,  discount: "50%", rating: 4.6, reviews: 450,  image: "🕶️", isNew: true,  gender: "UNISEX", sale: true,  stock: 0  },
+    { id: 2,  name: "Portahub & Bluetooth Headphone",          category: "ELECTRONICS", price: 205900,   oldPrice: 350000,  discount: "41%", rating: 4.8, reviews: 1200, image: "🎧", isNew: true,  gender: "UNISEX", sale: true,  stock: 4  },
+    { id: 4,  name: "MacBook Pro 15-inch - M3 Chip",           category: "COMPUTERS",   price: 969990,   oldPrice: 1599000, discount: "39%", rating: 4.9, reviews: 1200, image: "💻", isNew: true,  gender: "UNISEX", sale: false, stock: 2  },
+    { id: 9,  name: "Smart Watch Series 9",                    category: "ELECTRONICS", price: 899000,   oldPrice: 1499000, discount: "40%", rating: 4.7, reviews: 3400, image: "⌚", isNew: false, gender: "UNISEX", sale: true,  stock: 11 },
+    { id: 12, name: "Wireless Earbuds Pro",                    category: "ELECTRONICS", price: 299000,   oldPrice: 599000,  discount: "50%", rating: 4.9, reviews: 2100, image: "🎧", isNew: false, gender: "UNISEX", sale: true,  stock: 6  },
+    { id: 3,  name: "M.A. Connel Silky Mother Lipstick",       category: "COSMETICS",   price: 360990,   oldPrice: 450000,  discount: "20%", rating: 4.6, reviews: 1100, image: "💄", isNew: true,  gender: "WOMEN",  sale: false, stock: 30 },
+    { id: 19, name: "Foundation Matte Finish",                  category: "COSMETICS",   price: 189000,   oldPrice: 329000,  discount: "43%", rating: 4.5, reviews: 890,  image: "✨", isNew: false, gender: "WOMEN",  sale: true,  stock: 18 },
+    { id: 6,  name: "Leather Sneakers - Limited Edition",      category: "SNEAKERS",    price: 450000,   oldPrice: 750000,  discount: "40%", rating: 4.8, reviews: 560,  image: "👟", isNew: false, gender: "MEN",    sale: true,  stock: 0  },
+    { id: 20, name: "Running Shoes - Ultra Boost",             category: "SNEAKERS",    price: 899000,   oldPrice: 1299000, discount: "31%", rating: 4.9, reviews: 2340, image: "👟", isNew: true,  gender: "UNISEX", sale: true,  stock: 5  },
+    { id: 21, name: "iPhone 15 Pro Max",                       category: "PHONE",       price: 18999000, oldPrice: 22999000,discount: "17%", rating: 4.9, reviews: 5600, image: "📱", isNew: true,  gender: "UNISEX", sale: false, stock: 3  }
+  ];
+
+  // ======================== STOCK HELPER ========================
+
+  /**
+   * Kembalikan status stok sebuah produk relatif terhadap qty yang diminta.
+   * Return: { status: 'out' | 'low' | 'ok', stock, message }
+   */
+  function checkStock(product, requestedQty) {
+    // stock null = unlimited
+    if (product.stock === null || product.stock === undefined) {
+      return { status: 'ok', stock: null, message: 'Stok tersedia' };
+    }
+    if (product.stock === 0) {
+      return { status: 'out', stock: 0, message: 'Stok habis' };
+    }
+    if (requestedQty > product.stock) {
+      return { status: 'out', stock: product.stock, message: `Stok tidak cukup (tersisa ${product.stock})` };
+    }
+    if (product.stock <= 3) {
+      return { status: 'low', stock: product.stock, message: `Hampir habis! Sisa ${product.stock}` };
+    }
+    return { status: 'ok', stock: product.stock, message: 'Stok tersedia' };
+  }
+
+  /**
+   * Cek seluruh cart, return array item yang bermasalah.
+   */
+  function validateCartStock() {
+    const cart = getCart();
+    const issues = { out: [], low: [] };
+    cart.forEach(item => {
+      const product = products.find(p => p.id === item.id);
+      if (!product) return;
+      const result = checkStock(product, item.quantity);
+      if (result.status === 'out') issues.out.push({ product, qty: item.quantity, stock: result.stock });
+      else if (result.status === 'low') issues.low.push({ product, qty: item.quantity, stock: result.stock });
+    });
+    return issues;
+  }
+
+  // ======================== CART FUNCTIONS ========================
+
+  function getCart() {
+    return JSON.parse(localStorage.getItem('klikva_cart') || '[]');
+  }
+
+  function saveCart(cart) {
+    localStorage.setItem('klikva_cart', JSON.stringify(cart));
+    updateCartCount();
+    renderCart();
+  }
+
+  function updateCartCount() {
+    const cart = getCart();
+    const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const el = document.getElementById('cartCount');
+    if (el) el.innerText = total;
+  }
+
+  function updateQuantity(productId, change) {
+    const cart = getCart();
+    const item = cart.find(i => i.id === productId);
+    if (!item) return;
+
+    const product = products.find(p => p.id === productId);
+    const newQty = item.quantity + change;
+
+    // Cegah tambah qty melebihi stok
+    if (change > 0 && product && product.stock !== null && product.stock !== undefined) {
+      if (newQty > product.stock) {
+        showToast(`⚠️ Stok ${product.name.substring(0, 25)}... hanya tersisa ${product.stock}`, 'warning');
+        return;
+      }
+    }
+
+    item.quantity = newQty;
+    if (item.quantity <= 0) {
+      cart.splice(cart.indexOf(item), 1);
+    }
+    saveCart(cart);
+  }
+
+  function removeItem(productId) {
+    const cart = getCart().filter(i => i.id !== productId);
+    saveCart(cart);
+  }
+
+  // ======================== TOAST NOTIFICATION ========================
+
+  function showToast(msg, type = 'info') {
+    const existing = document.getElementById('klikva-toast');
+    if (existing) existing.remove();
+
+    const colors = {
+      warning: { bg: '#FFFBEB', border: '#FDE68A', color: '#92400E' },
+      error:   { bg: '#FEF2F2', border: '#FECACA', color: '#991B1B' },
+      success: { bg: '#ECFDF5', border: '#A7F3D0', color: '#065F46' },
+    };
+    const c = colors[type] || colors.info;
+
+    const toast = document.createElement('div');
+    toast.id = 'klikva-toast';
+    toast.style.cssText = `
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      background: ${c.bg}; border: 1px solid ${c.border}; color: ${c.color};
+      padding: 0.875rem 1.25rem; border-radius: 0.875rem;
+      font-size: 0.875rem; font-weight: 600; font-family: 'Inter', sans-serif;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      animation: slideUp 0.3s ease;
+      max-width: 320px; line-height: 1.4;
+    `;
+    toast.innerHTML = msg;
+    document.body.appendChild(toast);
+
+    const style = document.createElement('style');
+    style.textContent = `@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`;
+    document.head.appendChild(style);
+
+    setTimeout(() => toast.remove(), 3500);
+  }
+
+  // ======================== RENDER CART ========================
+
+  function renderCart() {
+    const cart = getCart();
+    const container = document.getElementById('cartContainer');
+
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <div class="icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Looks like you haven't added any items to your cart yet.</p>
+          <a href="shop.html" class="shop-now-btn">Start Shopping →</a>
+        </div>
+      `;
+      return;
+    }
+
+    // Hitung subtotal
+    let subtotal = 0;
+    cart.forEach(item => {
+      const product = products.find(p => p.id === item.id);
+      if (product) subtotal += product.price * item.quantity;
+    });
+    const shipping = subtotal > 500000 ? 0 : 30000;
+    const total = subtotal + shipping;
+
+    // Cek stok semua item
+    const stockIssues = validateCartStock();
+    const hasOutOfStock = stockIssues.out.length > 0;
+    const hasLowStock   = stockIssues.low.length > 0;
+
+    // ── Banner stok habis ──
+    const outBanner = hasOutOfStock ? `
+      <div class="stock-alert-banner">
+        <span class="alert-icon">🚫</span>
+        <div>
+          <strong>Beberapa produk stok habis!</strong>
+          ${stockIssues.out.map(i =>
+            `<span>• ${i.product.name.substring(0, 35)}${i.product.name.length > 35 ? '...' : ''}
+             ${i.stock === 0 ? '— stok habis' : `— kamu pesan ${i.qty}, stok tersisa ${i.stock}`}</span><br>`
+          ).join('')}
+          Hapus produk tersebut agar bisa lanjut checkout.
+        </div>
+      </div>
+    ` : '';
+
+    // ── Banner stok hampir habis ──
+    const lowBanner = hasLowStock ? `
+      <div class="stock-low-banner">
+        <span class="alert-icon">⚠️</span>
+        <div>
+          <strong>Stok hampir habis, segera checkout!</strong>
+          ${stockIssues.low.map(i =>
+            `<span>• ${i.product.name.substring(0, 35)}${i.product.name.length > 35 ? '...' : ''} — sisa ${i.stock} pcs</span><br>`
+          ).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    // ── Hint teks di bawah tombol checkout ──
+    const checkoutHint = hasOutOfStock
+      ? '<div class="checkout-hint">Hapus produk stok habis untuk melanjutkan</div>'
+      : '<div class="checkout-hint"></div>';
+
+    container.innerHTML = `
+      <div class="cart-header">
+        <h1>Shopping Cart</h1>
+        <p>You have ${cart.reduce((sum, i) => sum + i.quantity, 0)} items in your cart</p>
+      </div>
+
+      <div class="cart-grid">
+        <!-- CART ITEMS -->
+        <div class="cart-items">
+          ${cart.map(item => {
+            const product = products.find(p => p.id === item.id);
+            if (!product) return '';
+
+            const stockResult = checkStock(product, item.quantity);
+            const isOut = stockResult.status === 'out';
+            const isLow = stockResult.status === 'low';
+
+            // Badge di atas gambar
+            const badgeHtml = isOut
+              ? '<span class="stock-badge">Stok Habis</span>'
+              : isLow
+                ? `<span class="stock-badge low">Sisa ${product.stock}</span>`
+                : '';
+
+            // Teks status di bawah harga
+            const stockTextHtml = isOut
+              ? `<div class="stock-warning-text out">🚫 ${stockResult.message}</div>`
+              : isLow
+                ? `<div class="stock-warning-text low">⚠️ ${stockResult.message}</div>`
+                : `<div class="stock-warning-text ok">✓ Stok tersedia</div>`;
+
+            // Tombol + disabled jika stok habis
+            const plusDisabled = isOut || (product.stock !== null && item.quantity >= product.stock) ? 'disabled' : '';
+
+            return `
+              <div class="cart-item${isOut ? ' out-of-stock' : ''}">
+                <div class="cart-item-image">
+                  ${product.image}
+                  ${badgeHtml}
+                </div>
+                <div class="cart-item-info">
+                  <h3>${product.name.length > 40 ? product.name.substring(0, 40) + '...' : product.name}</h3>
+                  <div class="cart-item-category">${product.category}</div>
+                  <div class="cart-item-price">Rp ${product.price.toLocaleString('id-ID')}</div>
+                  ${stockTextHtml}
+                </div>
+                <div class="cart-item-actions">
+                  <button class="quantity-btn" onclick="updateQuantity(${product.id}, -1)">−</button>
+                  <span class="item-quantity">${item.quantity}</span>
+                  <button class="quantity-btn" onclick="updateQuantity(${product.id}, 1)" ${plusDisabled}>+</button>
+                  <button class="remove-btn" onclick="removeItem(${product.id})">🗑️ Remove</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          ${outBanner}
+          ${lowBanner}
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>Rp ${subtotal.toLocaleString('id-ID')}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span>${shipping === 0 ? 'FREE' : 'Rp ' + shipping.toLocaleString('id-ID')}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>Rp ${total.toLocaleString('id-ID')}</span>
+          </div>
+          <button
+            class="checkout-btn"
+            onclick="proceedToCheckout()"
+            ${hasOutOfStock ? 'disabled' : ''}
+          >
+            ${hasOutOfStock ? '🚫 Stok Tidak Tersedia' : 'Checkout →'}
+          </button>
+          ${checkoutHint}
+          <a href="shop.html" class="continue-shop">← Continue Shopping</a>
+        </div>
+      </div>
+    `;
+  }
+
+  // ======================== PROCEED TO CHECKOUT ========================
+
+  function proceedToCheckout() {
+    // 1. Cek login
+    const user = localStorage.getItem('klikva_user');
+    if (!user) {
+      alert('Silakan login terlebih dahulu untuk melanjutkan checkout.');
+      window.location.href = 'login.html';
+      return;
+    }
+
+    // 2. Validasi stok sekali lagi sebelum pindah halaman
+    const issues = validateCartStock();
+    if (issues.out.length > 0) {
+      const names = issues.out.map(i => `• ${i.product.name.substring(0, 40)}`).join('\n');
+      showToast(`🚫 Checkout dibatalkan. Stok habis:\n${names}`, 'error');
+      return;
+    }
+
+    // 3. Simpan snapshot waktu checkout ke localStorage (opsional — untuk checkout.html)
+    localStorage.setItem('klikva_checkout_time', Date.now().toString());
+
+    // 4. Lanjut ke halaman checkout
+    window.location.href = 'checkout.html';
+  }
+
+  // ======================== INIT ========================
+
+  // Tampilkan avatar
+  const userData = localStorage.getItem('klikva_user');
+  if (userData) {
+    const parsed = JSON.parse(userData);
+    const initial = (parsed.namaLengkap || 'M').charAt(0).toUpperCase();
+    const avatarEl = document.getElementById('avatarDisplay');
+    if (avatarEl) avatarEl.innerHTML = initial;
+  }
+
+  renderCart();
+  updateCartCount();
+</script>
+</body>
+</html>
